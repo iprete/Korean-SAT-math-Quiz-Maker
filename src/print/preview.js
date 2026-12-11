@@ -46,21 +46,55 @@ function chunkArray(arr, size) {
   for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
   return out;
 }
-function attachPoints(text, pts) {
-  const tag = ' [' + pts + '점]';
+// 배점 [n점] 을 붙일 자리: 평가원 문제지처럼 '발문(물음)' 바로 뒤.
+// - 마지막 박스 뒤에 글이 있으면 그 글 끝 (박스 아래 물음)
+// - 아니면 박스 바깥 문장 중 마지막으로 '?'·'~시오.' 로 끝나는 문장 뒤 ('(단, …)' 단서가 붙어 있으면 단서 뒤)
+//   예) 본문 [박스 조건] …고른 것은? [4점] [박스 〈보기〉]
+// 마땅한 자리가 없으면 null
+const BOX_RE = /\[박스\][\s\S]*?\[\/박스\]/g;
+const DAN_RE = /\s*\(\s*단[\s,][^()]*(?:\([^()]*\)[^()]*)*\)\s*$/;
+const isQuestionEnd = (seg) => /(\?|시오\.?)$/.test(seg.replace(DAN_RE, ''));
+function pointsSlot(text) {
   const src = (text || '').trim();
-  const boxes = [...src.matchAll(/\[박스\][\s\S]*?\[\/박스\]/g)];
-  if (!boxes.length) return src + tag;
-  const first = boxes[0];
+  if (!src) return null;
+  const boxes = [...src.matchAll(BOX_RE)];
+  if (!boxes.length) return src.length;
   const last = boxes[boxes.length - 1];
-  const lastEnd = last.index + last[0].length;
-  const before = src.slice(0, first.index).trim();
-  const after = src.slice(lastEnd).trim();
-  if (after) return src.slice(0, lastEnd) + '\n' + after + tag;
-  // 발문이 '?'·'~시오.' 로 끝나면 배점을 박스 앞에 붙인다. 뒤에 '(단, …)' 단서가 붙어 있어도 마찬가지 (단서 뒤에 붙임)
-  const core = before.replace(/\s*\(\s*단[\s,][^()]*(?:\([^()]*\)[^()]*)*\)\s*$/, '');
-  if (/(\?|시오\.?)$/.test(core)) return before + tag + '\n' + src.slice(first.index);
-  return src + tag;
+  if (src.slice(last.index + last[0].length).trim()) return src.length;
+  for (let i = boxes.length - 1; i >= 0; i--) {
+    const from = i ? boxes[i - 1].index + boxes[i - 1][0].length : 0;
+    const seg = src.slice(from, boxes[i].index).trimEnd();
+    if (isQuestionEnd(seg)) return from + seg.length;
+  }
+  return null;
+}
+function insertPoints(text, pos, pts) {
+  const src = (text || '').trim();
+  const tag = ' [' + pts + '점]';
+  const boxes = [...src.matchAll(BOX_RE)];
+  if (pos === src.length && boxes.length) {
+    // 박스 아래 물음은 새 줄에서 시작
+    const last = boxes[boxes.length - 1];
+    const lastEnd = last.index + last[0].length;
+    return src.slice(0, lastEnd) + '\n' + src.slice(lastEnd).trim() + tag;
+  }
+  if (pos === src.length) return src + tag;
+  return src.slice(0, pos) + tag + '\n' + src.slice(pos).trimStart();
+}
+function attachPoints(text, pts) {
+  const pos = pointsSlot(text);
+  return pos === null ? (text || '').trim() + ' [' + pts + '점]' : insertPoints(text, pos, pts);
+}
+// 박스 아래 본문(stemAfter)이 있는 문항: 물음이 아래 본문에 있으면 거기, 아래 본문이 박스뿐이면 위 본문의 물음 뒤
+function placePoints(q) {
+  const after = (q.stemAfter || '').trim();
+  if (!after) return { stem: attachPoints(q.stem, q.points), after: '' };
+  const posAfter = pointsSlot(after);
+  if (posAfter !== null) return { stem: q.stem, after: insertPoints(after, posAfter, q.points) };
+  // 위 본문이 물음으로 끝나면 (예: …고른 것은?) 그 뒤에
+  const stem = (q.stem || '').trim();
+  if (isQuestionEnd(stem)) return { stem: stem + ' [' + q.points + '점]', after };
+  return { stem: q.stem, after: after + ' [' + q.points + '점]' };
 }
 // 해설 덩어리 안에서 잘라도 글자가 안 잘리는 높이들 (덩어리 위쪽 기준 px, 줄과 줄 사이)
 // 글자 줄·그림·줄 안 수식은 쪼개지지 않는 한 덩어리로 본다. 여러 줄 수식($$…$$, aligned 등)은 줄 사이에서,
@@ -361,7 +395,7 @@ export function renderPrintArea() {
                   ${sectionBadge}
                   <div class="text-[13.5px] leading-[1.75] text-black">
                     <span class="font-bold mr-1 font-sans">${num}.</span>
-                    <span class="p-math" data-raw="${encodeURIComponent(q.stemAfter && q.stemAfter.trim() ? q.stem : attachPoints(q.stem, q.points))}"></span>
+                    <span class="p-math" data-raw="${encodeURIComponent(placePoints(q).stem)}"></span>
                   </div>
                   ${
                     q.boxText && q.boxText.trim()
@@ -373,7 +407,7 @@ export function renderPrintArea() {
                   ${
                     q.stemAfter && q.stemAfter.trim()
                       ? `
-                    <div class="mt-2.5 text-[13.5px] leading-[1.75] text-black p-math" data-raw="${encodeURIComponent(q.stemAfter + ' [' + q.points + '점]')}"></div>
+                    <div class="mt-2.5 text-[13.5px] leading-[1.75] text-black p-math" data-raw="${encodeURIComponent(placePoints(q).after)}"></div>
                   `
                       : ''
                   }

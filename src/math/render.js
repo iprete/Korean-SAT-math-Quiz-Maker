@@ -141,7 +141,7 @@ function renderBoxLines(raw) {
     if (!m) return `<div style="grid-column:1/-1">${renderSegmentWithMath(chunk)}</div>`;
     return `<div>${m[1]}</div><div>${renderSegmentWithMath(m[2].trim())}</div>`;
   });
-  return `<div style="display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:0.5em;">${cells.join('')}</div>`;
+  return `<div style="display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:0.5em;align-items:baseline;">${cells.join('')}</div>`;
 }
 
 const MATH_HTML_CACHE = new Map();
