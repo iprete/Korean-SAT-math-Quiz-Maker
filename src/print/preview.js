@@ -57,7 +57,9 @@ function attachPoints(text, pts) {
   const before = src.slice(0, first.index).trim();
   const after = src.slice(lastEnd).trim();
   if (after) return src.slice(0, lastEnd) + '\n' + after + tag;
-  if (/(\?|시오\.?)$/.test(before)) return before + tag + '\n' + src.slice(first.index);
+  // 발문이 '?'·'~시오.' 로 끝나면 배점을 박스 앞에 붙인다. 뒤에 '(단, …)' 단서가 붙어 있어도 마찬가지 (단서 뒤에 붙임)
+  const core = before.replace(/\s*\(\s*단[\s,][^()]*(?:\([^()]*\)[^()]*)*\)\s*$/, '');
+  if (/(\?|시오\.?)$/.test(core)) return before + tag + '\n' + src.slice(first.index);
   return src + tag;
 }
 async function paginateSolutions(area) {
