@@ -1,0 +1,224 @@
+.p-math .katex .mfrac .vlist > span > .sizing {
+  padding: 0 0.18em;
+}
+.p-math,
+.p-math .katex,
+.p-math .katex * {
+  font-weight: 400 !important;
+}
+.p-math .katex .mbin,
+.p-math .katex .mrel {
+  padding: 0 0.08em;
+}
+.p-math .katex .msupsub {
+  padding-left: 0.1em;
+}
+.p-math .katex .frac-line {
+  border-bottom-width: 0.035em !important;
+  min-height: 0.5px !important;
+}
+.print-page {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+.p-math .katex-tall .base {
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
+}
+.choice-math {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.choice-math .katex {
+  white-space: nowrap;
+}
+body {
+  font-family:
+    'Noto Sans KR',
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+.font-kice,
+.font-preset-kice {
+  font-family: 'KoPubWorldBatang', 'HCR Batang', 'Nanum Myeongjo', 'Gowun Batang', 'Batang', serif;
+}
+.font-kice-gothic,
+.font-preset-gothic {
+  font-family: 'Noto Sans KR', 'Inter', sans-serif;
+}
+.font-preset-gowun {
+  font-family: 'Gowun Batang', serif;
+}
+.font-preset-notoserif {
+  font-family: 'Noto Serif KR', serif;
+}
+.font-preset-nanumgothic {
+  font-family: 'Nanum Gothic', sans-serif;
+}
+.font-preset-gowundodum {
+  font-family: 'Gowun Dodum', sans-serif;
+}
+.katex {
+  font-size: 1.03em;
+}
+.inline-sq {
+  display: inline-block;
+  border: 0.8px solid currentColor;
+  padding: 0.06em 0.24em;
+  line-height: 1.2;
+  font-size: 0.88em;
+  vertical-align: middle;
+  font-style: normal;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Diagonal page box like 2028 KICE */
+.kice-page-box {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border: 1px solid #111;
+  background: linear-gradient(to bottom right, transparent calc(50% - 0.6px), #111, transparent calc(50% + 0.6px));
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+.kice-page-box .cur {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+}
+.kice-page-box .tot {
+  position: absolute;
+  bottom: 3px;
+  right: 5px;
+}
+.sol-item.sol-first {
+  margin-top: 24px;
+}
+.sol-col > .sol-item:first-child {
+  margin-top: 0;
+}
+.p-math {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  line-height: 2.05;
+}
+.p-math .katex {
+  white-space: normal;
+  max-width: 100%;
+}
+.p-math .katex-display {
+  max-width: 100%;
+  margin: 0.45em 0;
+}
+.p-math .katex-display > .katex {
+  white-space: normal;
+  display: inline-block;
+  max-width: 100%;
+}
+.p-math .katex .mfrac {
+  margin: 0 0.16em;
+}
+
+/* 미리보기 쪽 = 인쇄 쪽: 화면에서도 A4 고정 크기로 보여 주고, 넘치는 내용은 인쇄처럼 잘라서 보여 준다 */
+.print-page {
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.print-page.page-overflow {
+  outline: 3px solid #e11d48;
+  outline-offset: -3px;
+}
+.page-overflow-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 5;
+  background: #e11d48;
+  color: #fff;
+  font:
+    600 11px/1.4 'Noto Sans KR',
+    sans-serif;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+@media print {
+  .no-print,
+  .page-overflow-badge {
+    display: none !important;
+  }
+  .print-page.page-overflow {
+    outline: none !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  html,
+  body {
+    background: #fff !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  body > *:not(#previewModal) {
+    display: none !important;
+  }
+  #previewModal {
+    position: static !important;
+    display: block !important;
+    background: #fff !important;
+  }
+  #previewModal > .no-print {
+    display: none !important;
+  }
+  #previewModal > div:not(.no-print) {
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  #printArea {
+    width: 210mm !important;
+    margin: 0 !important;
+  }
+  #printArea > * {
+    margin: 0 !important;
+  }
+  .print-page {
+    box-shadow: none !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 0 !important;
+    overflow: hidden;
+    box-sizing: border-box;
+    break-after: page;
+    page-break-after: always;
+    break-inside: avoid;
+  }
+  .print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+  .p-math .katex .frac-line {
+    border-bottom-width: 0.03em !important;
+    min-height: 0.5px !important;
+  }
+}
