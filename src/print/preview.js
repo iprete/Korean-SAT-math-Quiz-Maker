@@ -62,6 +62,60 @@ function attachPoints(text, pts) {
   if (/(\?|시오\.?)$/.test(core)) return before + tag + '\n' + src.slice(first.index);
   return src + tag;
 }
+// 해설 덩어리 안에서 잘라도 글자가 안 잘리는 높이들 (덩어리 위쪽 기준 px, 줄과 줄 사이)
+// 글자 줄·그림·줄 안 수식은 쪼개지지 않는 한 덩어리로 본다. 여러 줄 수식($$…$$, aligned 등)은 줄 사이에서,
+// [박스] 는 상자 안의 줄 사이에서도 자를 수 있다 (분수·근호·괄호 묶음은 쪼개지 않음).
+const KATEX_ATOMS = '.mfrac, .sqrt, .minner, .op-limits, .accent, .delimsizing, svg';
+function lineCuts(item) {
+  const base = item.getBoundingClientRect().top;
+  const spans = [];
+  const add = (el) => {
+    for (const r of el.getClientRects()) if (r.height > 0) spans.push([r.top - base, r.bottom - base]);
+  };
+  const range = document.createRange();
+  const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!n.nodeValue.trim()) continue;
+    const host = n.parentElement;
+    if (host.closest('.katex-mathml')) continue;
+    // 줄 안 수식은 통째로 (아래에서 따로 넣음), 여러 줄 수식 안의 글자는 낱낱이
+    if (host.closest('.katex') && !host.closest('.katex-display')) continue;
+    range.selectNodeContents(n);
+    add(range);
+  }
+  item.querySelectorAll('img').forEach(add);
+  item.querySelectorAll('.katex').forEach((k) => {
+    if (k.closest('.katex-display')) return;
+    add(k);
+    k.querySelectorAll('svg').forEach(add); // √ 기호 등은 수식 상자 밖으로 조금 튀어나온다
+  });
+  item.querySelectorAll('.katex-display').forEach((d) => {
+    d.querySelectorAll(KATEX_ATOMS).forEach((el) => {
+      if (!el.parentElement.closest(KATEX_ATOMS)) add(el);
+    });
+  });
+  spans.sort((a, b) => a[0] - b[0]);
+  const cuts = [];
+  let bottom = -Infinity;
+  for (const [t, b] of spans) {
+    // 위 줄 바로 아래에서 자른다 (아래 줄 글자의 윗부분이 앞 조각에 비치지 않도록)
+    if (bottom > -Infinity && t >= bottom) cuts.push(bottom + Math.min(2, (t - bottom) / 2));
+    bottom = Math.max(bottom, b);
+  }
+  return cuts;
+}
+// 덩어리의 [start, end) 높이 부분만 보이는 조각 (내용은 복제하고 위를 음수 여백으로 밀어 올려 잘라 보인다)
+function sliceItem(item, start, end, first) {
+  const wrap = document.createElement('div');
+  wrap.className = 'sol-item sol-slice min-w-0' + (first && item.classList.contains('sol-first') ? ' sol-first' : '');
+  // position:relative — KaTeX 의 보이지 않는 absolute 요소(MathML)까지 이 조각 안에 가둔다 (안 그러면 쪽이 넘친 것으로 잡힘)
+  wrap.style.cssText = `position:relative;height:${end - start}px;overflow:hidden`;
+  const inner = item.cloneNode(true);
+  inner.classList.remove('sol-item', 'sol-first');
+  inner.style.cssText = `display:flow-root;margin-top:${-start}px`;
+  wrap.appendChild(inner);
+  return wrap;
+}
 async function paginateSolutions(area) {
   const src = area.querySelector('#solSource');
   if (!src || src.dataset.paged) return;
@@ -102,6 +156,8 @@ async function paginateSolutions(area) {
   src.style.display = 'flex';
   src.style.flexDirection = 'column';
   const heights = items.map((it) => it.getBoundingClientRect().height);
+  // 한 단에 다 들어가기 어려운 긴 덩어리는 잘라도 되는 높이(줄과 줄 사이)를 미리 재 둔다
+  const cuts = items.map((it, i) => (heights[i] > 300 ? lineCuts(it) : []));
   src.style.display = prevDisplay;
   src.style.flexDirection = prevDirection;
 
@@ -110,21 +166,60 @@ async function paginateSolutions(area) {
   let c = 0,
     used = 0,
     count = 0;
-  items.forEach((it, i) => {
-    let add = heights[i] + (count && it.classList.contains('sol-first') ? SOL_FIRST_MT : 0);
-    if (count && used + add > pg.cap) {
-      if (c === 0) c = 1;
-      else {
-        pg = makePage(false);
-        c = 0;
-      }
-      used = 0;
-      count = 0;
-      add = heights[i];
+  const nextCol = () => {
+    if (c === 0) c = 1;
+    else {
+      pg = makePage(false);
+      c = 0;
     }
-    pg.cols[c].appendChild(it);
+    used = 0;
+    count = 0;
+  };
+  const place = (node, add) => {
+    pg.cols[c].appendChild(node);
     used += add;
     count++;
+  };
+  const MIN_PIECE = 70; // 남은 자리가 이보다 작으면 잘라 넣지 않고 다음 단에서 시작
+
+  items.forEach((it, i) => {
+    const h = heights[i];
+    const mt = it.classList.contains('sol-first') ? SOL_FIRST_MT : 0;
+    if ((count ? used + mt : 0) + h <= pg.cap) {
+      place(it, h + (count ? mt : 0));
+      return;
+    }
+    // 빈 단에는 들어가는 덩어리 → 예전처럼 통째로 다음 단으로
+    if (h <= pg.cap || !cuts[i].length) {
+      if (count) nextCol();
+      place(it, h); // 줄 경계를 못 찾은 아주 큰 덩어리는 그대로 (넘침 표시됨)
+      return;
+    }
+    // 한 단보다 긴 덩어리: 줄과 줄 사이에서 잘라 여러 단·쪽에 이어 싣는다
+    if (count && pg.cap - used - mt < MIN_PIECE) nextCol();
+    let start = 0;
+    let first = true;
+    for (let guard = 0; start < h - 0.5 && guard < 200; guard++) {
+      const lead = count && first ? mt : 0;
+      const room = pg.cap - used - (count ? lead : 0);
+      if (h - start <= room) {
+        place(sliceItem(it, start, h, first), (count ? lead : 0) + h - start);
+        break;
+      }
+      let cut = 0;
+      for (const y of cuts[i]) if (y > start + 1 && y <= start + room) cut = y;
+      if (!cut) {
+        if (count) {
+          nextCol();
+          continue;
+        }
+        cut = start + room; // 한 줄이 한 단보다 높은 경우: 어쩔 수 없이 단 높이에서 자른다
+      }
+      place(sliceItem(it, start, cut, first), (count ? lead : 0) + cut - start);
+      start = cut;
+      first = false;
+      nextCol();
+    }
   });
   src.remove();
 }
