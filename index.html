@@ -1,0 +1,2910 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>개인 수학 시험지 워크스페이스 · N제 & 2028 모의고사</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Inter:wght@400;500;600;700&family=Nanum+Gothic:wght@400;700;800&family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+  .p-math .katex .mfrac .vlist > span > .sizing { padding: 0 .18em; }
+  .p-math, .p-math .katex, .p-math .katex * { font-weight: 400 !important; }
+.p-math .katex .mbin, .p-math .katex .mrel { padding: 0 .08em; }
+.p-math .katex .msupsub { padding-left: .1em; }
+.p-math .katex .frac-line { border-bottom-width: .035em !important; min-height: 0.5px !important; }
+.print-page { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+  .p-math .katex-tall .base { margin-top: .3em; margin-bottom: .3em; }
+  .choice-math { white-space: nowrap; overflow-wrap: normal; }
+.choice-math .katex { white-space: nowrap; }
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-kice, .font-preset-kice {
+      font-family: 'KoPubWorldBatang', 'HCR Batang', 'Nanum Myeongjo', 'Gowun Batang', 'Batang', serif;
+    }
+    .font-kice-gothic, .font-preset-gothic {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+    }
+    .font-preset-gowun {
+      font-family: 'Gowun Batang', serif;
+    }
+    .font-preset-notoserif {
+      font-family: 'Noto Serif KR', serif;
+    }
+    .font-preset-nanumgothic {
+      font-family: 'Nanum Gothic', sans-serif;
+    }
+    .font-preset-gowundodum {
+      font-family: 'Gowun Dodum', sans-serif;
+    }
+    .katex { font-size: 1.03em; }
+    .inline-sq {
+      display: inline-block;
+      border: 0.8px solid currentColor;
+      padding: 0.06em 0.24em;
+      line-height: 1.2;
+      font-size: 0.88em;
+      vertical-align: middle;
+      font-style: normal;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Diagonal page box like 2028 KICE */
+    .kice-page-box {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border: 1px solid #111;
+      background: linear-gradient(to bottom right, transparent calc(50% - 0.6px), #111, transparent calc(50% + 0.6px));
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .kice-page-box .cur {
+      position: absolute;
+      top: 3px;
+      left: 5px;
+    }
+    .kice-page-box .tot {
+      position: absolute;
+      bottom: 3px;
+      right: 5px;
+    }
+  .sol-item.sol-first { margin-top: 24px; }
+.sol-col > .sol-item:first-child { margin-top: 0; }
+    .p-math {
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: keep-all;
+      line-height: 2.05;
+    }
+    .p-math .katex {
+      white-space: normal;
+      max-width: 100%;
+    }
+    .p-math .katex-display {
+      max-width: 100%;
+      margin: 0.45em 0;
+    }
+    .p-math .katex-display > .katex {
+      white-space: normal;
+      display: inline-block;
+      max-width: 100%;
+    }
+    .p-math .katex .mfrac {
+      margin: 0 0.16em;
+    }
+
+    @page { size: A4; margin: 0; }
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { background: #fff !important; height: auto !important; overflow: visible !important; }
+  body > *:not(#previewModal) { display: none !important; }
+  #previewModal { position: static !important; display: block !important; background: #fff !important; }
+  #previewModal > .no-print { display: none !important; }
+  #previewModal > div:not(.no-print) { overflow: visible !important; padding: 0 !important; background: #fff !important; }
+  #printArea { width: 210mm !important; margin: 0 !important; }
+  #printArea > * { margin: 0 !important; }
+  .print-page {
+    box-shadow: none !important;
+    width: 210mm !important;
+    height: 296.5mm !important;
+    min-height: 0 !important;
+    overflow: hidden;
+    box-sizing: border-box;
+    break-after: page;
+    page-break-after: always;
+  }
+  .p-math .katex .frac-line {
+    border-bottom-width: 0.03em !important;
+    min-height: 0.5px !important;
+  }
+}
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[100] hidden bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+    <span id="toastMsg">저장되었습니다.</span>
+  </div>
+
+  <!-- ================= VIEW 1: WORKSPACE DASHBOARD ================= -->
+  <div id="dashboardView" class="flex-1 flex flex-col max-w-6xl w-full mx-auto px-4 py-5 sm:py-8">
+    <!-- Top Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">개인 워크스페이스 시험지</h1>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> 로컬 저장 (IndexedDB)
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">N제(페이지당 1~2문항)와 2028학년도 평가원 예시문항 양식 모의고사를 구분해 제작합니다.</p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="downloadHtmlBtn" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow-sm" title="내 기기에 HTML 파일로 저장">
+          <i data-lucide="file-code" class="w-4 h-4"></i>
+          <span>HTML 저장</span>
+        </button>
+        <button id="openBackupBtn" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="braces" class="w-4 h-4"></i>
+          <span>JSON 백업·수정</span>
+        </button>
+        <button id="newExamBtn" class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>새 시험지</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Tabs (시험지 / 문항 은행) -->
+    <div class="flex items-center gap-6 border-b border-slate-200 mb-5">
+      <button data-dash-tab="exams" class="dash-tab-btn pb-2.5 text-sm font-semibold border-b-2 border-emerald-800 text-emerald-900">시험지</button>
+      <button data-dash-tab="bank" class="dash-tab-btn pb-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">문항 은행</button>
+    </div>
+
+    <!-- Exams Tab Content -->
+    <div id="examsTabContent" class="flex flex-col lg:flex-row gap-5">
+      <!-- Folder Sidebar / Mobile Horizontal Pills -->
+      <aside class="lg:w-56 shrink-0">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">폴더</span>
+          <button id="addFolderBtn" class="p-1 rounded-lg hover:bg-slate-200 text-slate-600" title="폴더 추가">
+            <i data-lucide="folder-plus" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="folderList" class="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+      </aside>
+
+      <!-- Main Exam List Area -->
+      <div class="flex-1 min-w-0">
+        <!-- Search & Filter Bar -->
+        <div class="flex flex-col sm:flex-row gap-2.5 mb-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="examSearchInput" type="text" placeholder="교재·시험지 제목으로 검색" class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700" />
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button data-mode-filter="all" class="mode-filter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-slate-900 text-white shrink-0">전체 유형</button>
+            <button data-mode-filter="nje" class="mode-filter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 shrink-0">N제 버전</button>
+            <button data-mode-filter="mock" class="mode-filter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 shrink-0">모의고사 버전</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-4">
+          <button data-status="all" class="status-filter-btn px-3 py-1 rounded-full text-[11px] font-medium bg-emerald-800 text-white shrink-0">모든 상태</button>
+          <button data-status="draft" class="status-filter-btn px-3 py-1 rounded-full text-[11px] font-medium bg-white border border-slate-200 text-slate-600 shrink-0">작성 중</button>
+          <button data-status="done" class="status-filter-btn px-3 py-1 rounded-full text-[11px] font-medium bg-white border border-slate-200 text-slate-600 shrink-0">완료</button>
+          <button data-status="shared" class="status-filter-btn px-3 py-1 rounded-full text-[11px] font-medium bg-white border border-slate-200 text-slate-600 shrink-0">보관</button>
+        </div>
+
+        <!-- Exam Cards Grid -->
+        <div id="examGrid" class="space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- Question Bank Tab Content -->
+    <div id="bankTabContent" class="hidden space-y-3">
+      <div class="relative max-w-md">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input id="bankSearchInput" type="text" placeholder="전체 문항 내용·출처 검색" class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700" />
+      </div>
+      <div id="bankList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ================= VIEW 2: EXAM EDITOR ================= -->
+  <div id="editorView" class="hidden flex-1 flex flex-col h-screen overflow-hidden bg-slate-100">
+    <!-- Editor Top Bar -->
+    <header class="bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
+        <button id="backToDashBtn" class="p-2 -ml-1 rounded-xl hover:bg-slate-100 text-slate-600 shrink-0 flex items-center gap-1 text-xs sm:text-sm font-medium">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">목록</span>
+        </button>
+        <input id="editorTitleInput" type="text" class="font-bold text-sm sm:text-base text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-emerald-700 focus:outline-none px-1 py-0.5 truncate max-w-[140px] sm:max-w-xs" />
+        <button id="editorModeBadgeBtn" class="px-2 py-0.5 rounded-lg text-[11px] font-bold shrink-0"></button>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="toggleStatusBtn" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 hidden sm:flex items-center gap-1">
+          <span id="editorStatusLabel">작성 중</span>
+        </button>
+        <button id="openSettingsBtn" class="p-2 sm:px-3 sm:py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1.5" title="버전·양식 설정">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">양식 설정</span>
+        </button>
+        <button id="openDownloadBtn" class="px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>미리보기·PDF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Pane Switcher -->
+    <div class="lg:hidden bg-white border-b border-slate-200 px-3 py-1.5 flex items-center gap-1 shrink-0">
+      <button data-pane="outline" class="mobile-pane-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-600">문서 구성 (<span id="mobileQCount">0</span>)</button>
+      <button data-pane="problem" class="mobile-pane-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-900">문항 편집</button>
+      <button data-pane="solution" class="mobile-pane-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-600">해설 편집</button>
+    </div>
+
+    <!-- Editor Workspace Grid -->
+    <div class="flex-1 flex overflow-hidden">
+      <!-- Left Pane: Outline -->
+      <aside id="outlinePane" class="hidden lg:flex flex-col w-64 bg-white border-r border-slate-200 shrink-0 overflow-hidden">
+        <div class="p-3 border-b border-slate-100 flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-700">문서 구성 · <span id="outlineQCount">0</span>문항</span>
+          <button id="addQuestionSideBtn" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold flex items-center gap-1">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> 문항
+          </button>
+        </div>
+        <div id="outlineList" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+      </aside>
+
+      <!-- Center & Right Panes -->
+      <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+        <!-- Problem Pane -->
+        <section id="problemPane" class="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4">
+          <div class="max-w-2xl mx-auto space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+              <div class="flex items-center gap-2">
+                <span id="currentQBadge" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 text-xs font-bold">1번 문항</span>
+                <select id="qPointsSelect" class="text-xs font-medium border border-slate-200 rounded-lg px-2 py-1 bg-slate-50">
+                  <option value="2">2점</option>
+                  <option value="3">3점</option>
+                  <option value="4">4점</option>
+                </select>
+                <select id="qTypeSelect" class="text-xs font-medium border border-slate-200 rounded-lg px-2 py-1 bg-slate-50">
+                  <option value="mc">5지선다</option>
+                  <option value="sa">단답형</option>
+                </select>
+                <select id="qBreakSelect" class="hidden text-xs font-medium border border-slate-200 rounded-lg px-2 py-1 bg-slate-50" title="모의고사 단/쪽 배치">
+                  <option value="auto">배치: 자동</option>
+                  <option value="col">다음 단 시작</option>
+                  <option value="page">다음 쪽 시작</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-1">
+                <button id="moveQUpBtn" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600" title="위로 이동"><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+                <button id="moveQDownBtn" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600" title="아래로 이동"><i data-lucide="arrow-down" class="w-4 h-4"></i></button>
+                <button id="deleteQBtn" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600" title="문항 삭제"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">출처 / 단원 메모</label>
+              <input id="qSourceInput" type="text" placeholder="예: 2028학년도 수능 예시문항 1번" class="w-full text-xs sm:text-sm text-slate-800 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-700" />
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-xs font-bold text-slate-700">문제 본문 ($...$ · [박스] · [네모]가[/네모])</label>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button id="toggleBoxBtn" class="px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1">
+                    <i data-lucide="square" class="w-3.5 h-3.5"></i>
+                    <span>조건 박스</span>
+                  </button>
+                  <label class="cursor-pointer px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1">
+                    <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                    <span>문제 이미지</span>
+                    <input id="qStemImageUpload" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button data-target="qStemInput" class="open-math-btn px-2.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold flex items-center gap-1">
+                    <i data-lucide="sigma" class="w-3.5 h-3.5"></i>
+                    <span>수식 입력</span>
+                  </button>
+                </div>
+              </div>
+              <textarea id="qStemInput" rows="4" class="w-full text-sm text-slate-800 border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-emerald-700 font-mono leading-relaxed" placeholder="예: $\left(3^{\frac{3}{2}} \times \sqrt{3}\right)^{\frac{1}{2}}$ 의 값은?"></textarea>
+
+              <!-- Condition / <보기> Box Editor -->
+              <div id="qBoxEditorWrap" class="hidden rounded-xl border border-slate-300 bg-slate-50/70 p-3 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-slate-700">조건 / &lt;보기&gt; 박스 내용</span>
+                  <div class="flex items-center gap-1.5">
+                    <button data-target="qBoxInput" class="open-math-btn px-2 py-1 rounded-lg bg-emerald-800 text-white text-[11px] font-semibold flex items-center gap-1">
+                      <i data-lucide="sigma" class="w-3 h-3"></i> 수식
+                    </button>
+                    <button id="clearBoxBtn" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-medium">박스 제거</button>
+                  </div>
+                </div>
+                <textarea id="qBoxInput" rows="3" class="w-full text-xs sm:text-sm text-slate-800 border border-slate-200 rounded-lg p-2.5 bg-white focus:outline-none focus:border-emerald-700 font-mono" placeholder="예: (가) $f(1)=0$ 이고...&#10;(나) 모든 실수 $x$에 대하여..."></textarea>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-[11px] font-bold text-slate-700">박스 아래 본문 (선택)</span>
+                  <button data-target="qStemAfterInput" class="open-math-btn px-2 py-1 rounded-lg bg-emerald-800 text-white text-[11px] font-semibold flex items-center gap-1">
+                    <i data-lucide="sigma" class="w-3 h-3"></i> 수식
+                  </button>
+                </div>
+                <textarea id="qStemAfterInput" rows="2" class="w-full text-xs sm:text-sm text-slate-800 border border-slate-200 rounded-lg p-2.5 bg-white focus:outline-none focus:border-emerald-700 font-mono" placeholder="박스 아래에 이어지는 발문 (예: ...의 값을 구하시오.)"></textarea>
+              </div>
+
+              <!-- Problem Image Editor Preview -->
+              <div id="stemImagePreviewWrap" class="hidden relative rounded-xl border border-slate-200 p-2 bg-slate-50">
+                <img id="stemImagePreviewImg" src="" alt="문제 그림" class="max-h-52 mx-auto rounded-lg object-contain" />
+                <button id="removeStemImageBtn" class="absolute top-2 right-2 px-2 py-1 rounded-lg bg-slate-900/75 text-white text-[11px]">삭제</button>
+              </div>
+
+              <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2.5">
+                <div class="text-[11px] font-semibold text-slate-400">실시간 렌더링 미리보기</div>
+                <div id="qStemPreview" class="text-sm sm:text-base text-slate-900 leading-relaxed break-words"></div>
+                <div id="qBoxPreview" class="hidden border border-slate-800 bg-white p-3 text-xs sm:text-sm leading-relaxed text-slate-900"></div>
+                <div id="qStemAfterPreview" class="hidden text-sm sm:text-base text-slate-900 leading-relaxed break-words"></div>
+              </div>
+            </div>
+
+            <div id="mcChoicesCard" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-slate-700">객관식 보기 & 정답 선택</span>
+                <span class="text-[11px] text-slate-400">번호를 눌러 정답 지정</span>
+              </div>
+              <div id="choicesEditorList" class="space-y-2"></div>
+            </div>
+
+            <div id="saAnswerCard" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">주관식 정답</label>
+              <input id="qSaAnswerInput" type="text" placeholder="예: 125" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-700" />
+            </div>
+
+            <button id="addQuestionBottomBtn" class="w-full py-3 rounded-2xl border-2 border-dashed border-slate-300 hover:border-emerald-700 hover:bg-emerald-50/50 text-slate-600 hover:text-emerald-800 text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="plus" class="w-4 h-4"></i> 새 문항 추가
+            </button>
+          </div>
+        </section>
+
+        <!-- Solution Pane -->
+        <section id="solutionPane" class="hidden lg:block flex-1 overflow-y-auto p-3 sm:p-5 border-l border-slate-200 bg-slate-50/70">
+          <div class="max-w-2xl mx-auto space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">문항 해설</span>
+                <div class="flex items-center gap-1.5">
+                  <label class="cursor-pointer px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1">
+                    <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                    <span>그래프·이미지</span>
+                    <input id="qDiagramUpload" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button data-target="qSolutionInput" class="open-math-btn px-2.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold flex items-center gap-1">
+                    <i data-lucide="sigma" class="w-3.5 h-3.5"></i>
+                    <span>수식 입력</span>
+                  </button>
+                </div>
+              </div>
+              <textarea id="qSolutionInput" rows="7" class="w-full text-sm text-slate-800 border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-emerald-700 font-mono leading-relaxed" placeholder="풀이 과정을 입력하세요. 수식은 $...$ 또는 $$...$$ 로 감싸면 됩니다."></textarea>
+
+              <div id="diagramPreviewWrap" class="hidden relative rounded-xl border border-slate-200 p-2 bg-slate-50">
+                <img id="diagramPreviewImg" src="" alt="해설 그래프" class="max-h-52 mx-auto rounded-lg object-contain" />
+                <button id="removeDiagramBtn" class="absolute top-2 right-2 px-2 py-1 rounded-lg bg-slate-900/75 text-white text-[11px]">삭제</button>
+              </div>
+
+              <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
+                <div class="text-[11px] font-semibold text-slate-400 mb-1.5">해설 렌더링 미리보기</div>
+                <div id="qSolutionPreview" class="text-sm text-slate-900 leading-relaxed space-y-1.5 break-words"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 1: TOUCH MATH KEYBOARD ================= -->
+  <div id="mathModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sigma" class="w-4 h-4 text-emerald-800"></i>
+          <span class="font-bold text-sm text-slate-900">수식 입력기</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+            <input id="mathDisplayToggle" type="checkbox" class="rounded text-emerald-700" />
+            <span>한 줄 수식 ($$)</span>
+          </label>
+          <button id="closeMathModalBtn" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-3.5 bg-slate-50 border-b border-slate-200 space-y-2">
+        <div id="mathLivePreview" class="min-h-[56px] bg-white rounded-xl border border-slate-200 px-3 py-2 flex items-center justify-center text-base overflow-x-auto"></div>
+        <input id="mathLatexInput" type="text" placeholder="LaTeX 입력 또는 아래 버튼 터치" class="w-full text-xs font-mono bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-700" />
+      </div>
+
+      <div id="mathCatTabs" class="flex items-center gap-1 px-3 py-2 border-b border-slate-100 overflow-x-auto no-scrollbar"></div>
+      <div id="mathPadGrid" class="p-3 grid grid-cols-4 gap-1.5 overflow-y-auto max-h-56 bg-slate-50/50"></div>
+
+      <div class="p-3 border-t border-slate-100 bg-white flex items-center justify-between gap-2">
+        <button id="clearMathBtn" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50">지우기</button>
+        <div class="flex items-center gap-2">
+          <button id="cancelMathBtn" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">취소</button>
+          <button id="insertMathBtn" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold">수식 삽입</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 2: SETTINGS (N제 vs 2028 모의고사) ================= -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 flex items-end sm:items-center justify-end">
+    <div class="bg-white w-full sm:w-96 h-[88vh] sm:h-full rounded-t-3xl sm:rounded-none shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <span class="font-bold text-sm text-slate-900">시험지 버전 · 양식 설정</span>
+        <button id="closeSettingsBtn" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="flex border-b border-slate-200 px-4 gap-4 text-xs font-semibold overflow-x-auto no-scrollbar">
+        <button data-stab="version" class="stab-btn py-2.5 border-b-2 border-emerald-800 text-emerald-900 shrink-0">버전·배치</button>
+        <button data-stab="font" class="stab-btn py-2.5 border-b-2 border-transparent text-slate-500 shrink-0">글꼴</button>
+        <button data-stab="header" class="stab-btn py-2.5 border-b-2 border-transparent text-slate-500 shrink-0">헤더·문구</button>
+        <button data-stab="json" class="stab-btn py-2.5 border-b-2 border-transparent text-slate-500 shrink-0">JSON 수정</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- Tab 1: Version & Layout -->
+        <div id="stabVersion" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-2">시험지 버전 선택</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="setModeNjeBtn" class="p-3 rounded-2xl border text-left transition-all">
+                <div class="text-xs font-bold">N제 버전</div>
+                <div class="text-[11px] opacity-75 mt-0.5">1쪽 1~2문항 · 풀이 여백</div>
+              </button>
+              <button id="setModeMockBtn" class="p-3 rounded-2xl border text-left transition-all">
+                <div class="text-xs font-bold">모의고사 버전</div>
+                <div class="text-[11px] opacity-75 mt-0.5">2028 예시문항 2단 양식</div>
+              </button>
+            </div>
+          </div>
+
+          <div id="njeOptionsBox" class="space-y-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">N제 페이지당 문항 수</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button data-qpp="1" class="qpp-btn py-2 rounded-xl border text-xs font-semibold">1쪽 1문항 (넓은 여백)</button>
+                <button data-qpp="2" class="qpp-btn py-2 rounded-xl border text-xs font-semibold">1쪽 2문항 (균형 배치)</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">N제 디자인 테마</label>
+              <div id="njeThemeList" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <div id="mockOptionsBox" class="hidden space-y-2.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-slate-900">2028학년도 평가원 예시문항 양식 적용 중</div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">제 2 교시 표기, 5지선다형/단답형 박스, 중앙 세로 구분선, 하단 대각선 페이지 번호, 마지막 쪽 확인 사항까지 자동 구성됩니다.</p>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">모의고사 쪽당 문항 배치</label>
+              <select id="mockLayoutSelect" class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 bg-white">
+                <option value="kice2028">2028 예시문항 표준 배치 (4·3·3·2·2·2·2·2·3·3·2·2)</option>
+                <option value="auto">문항 분량·수동 설정 유동 배치 (2~4문항/쪽)</option>
+              </select>
+            </div>
+            <button id="fillMock30Btn" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">2028 예시문항 30문항 배점·유형 틀 채우기</button>
+          </div>
+        </div>
+
+        <!-- Tab: Font Presets -->
+        <div id="stabFont" class="hidden space-y-2.5"></div>
+
+        <!-- Tab 2: Header / Footer -->
+        <div id="stabHeader" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">상단 시험지 명칭</label>
+            <input id="headerTextInput" type="text" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2" placeholder="예: 2028학년도 대학수학능력시험 예시문항 문제지" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">교시 표기 (모의고사)</label>
+            <input id="periodTextInput" type="text" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2" placeholder="예: 제 2 교시" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">영역명 (모의고사)</label>
+            <input id="subjectTextInput" type="text" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2" placeholder="예: 수학 영역" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">하단 푸터 / 저작권 문구</label>
+            <input id="footerTextInput" type="text" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2" placeholder="예: 이 문제지에 관한 저작권은 개인 학습용으로만 사용됩니다." />
+          </div>
+          <button id="saveHeaderSettingsBtn" class="w-full py-2.5 rounded-xl bg-emerald-800 text-white text-xs font-semibold">설정 적용</button>
+        </div>
+
+        <!-- Tab 3: JSON Live Edit -->
+        <div id="stabJson" class="hidden space-y-2.5">
+          <p class="text-xs text-slate-500 leading-relaxed">현재 시험지 JSON을 직접 수정하거나 붙여넣고 <b>적용</b>을 누르면 즉시 반영됩니다.</p>
+          <textarea id="examJsonTextarea" rows="14" class="w-full text-[11px] font-mono border border-slate-200 rounded-xl p-2.5 bg-slate-50"></textarea>
+          <button id="applyExamJsonBtn" class="w-full py-2.5 rounded-xl bg-emerald-800 text-white text-xs font-semibold">JSON 즉시 반영</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 3: PREVIEW & PDF EXPORT ================= -->
+  <div id="previewModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex flex-col">
+    <div class="no-print bg-white border-b border-slate-200 px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3 flex-wrap">
+        <button id="closePreviewBtn" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 flex items-center gap-1 text-xs font-semibold">
+          <i data-lucide="x" class="w-4 h-4"></i> 닫기
+        </button>
+        <div class="flex items-center gap-3 text-xs font-medium">
+          <label class="flex items-center gap-1 cursor-pointer"><input id="optIncludeProblems" type="checkbox" checked class="rounded text-emerald-700" /> 문제</label>
+          <label class="flex items-center gap-1 cursor-pointer"><input id="optIncludeSolutions" type="checkbox" checked class="rounded text-emerald-700" /> 해설</label>
+          <label class="flex items-center gap-1 cursor-pointer"><input id="optQuickAnswers" type="checkbox" checked class="rounded text-emerald-700" /> 빠른 정답</label>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="nativePrintBtn" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1" title="브라우저 인쇄">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">인쇄</span>
+        </button>
+        <button id="printPdfBtn" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+          <i data-lucide="file-down" class="w-4 h-4"></i>
+          <span>PDF 다운로드</span>
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-y-auto p-3 sm:p-8 bg-slate-200/80">
+      <div id="printArea" class="w-[210mm] mx-auto space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 4: BACKUP / IMPORT ================= -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-base text-slate-900">전체 데이터 JSON 백업 · 실시간 가져오기</h2>
+        <button id="closeBackupBtn" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-slate-500">모든 시험지·폴더·설정을 JSON 파일로 내려받거나, 수정된 JSON을 붙여넣어 로컬 DB를 업데이트할 수 있습니다.</p>
+      <div class="flex gap-2">
+        <button id="downloadBackupBtn" class="flex-1 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold flex items-center justify-center gap-1.5">
+          <i data-lucide="download" class="w-4 h-4"></i> JSON 파일 저장
+        </button>
+        <button id="copyBackupBtn" class="flex-1 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold flex items-center justify-center gap-1.5">
+          <i data-lucide="copy" class="w-4 h-4"></i> 클립보드 복사
+        </button>
+      </div>
+      <textarea id="backupJsonTextarea" rows="8" class="w-full text-[11px] font-mono border border-slate-200 rounded-xl p-2.5 bg-slate-50" placeholder="여기에 JSON 데이터를 붙여넣고 불러오기를 누르세요."></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="importBackupBtn" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold">JSON 불러오기 (덮어쓰기)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 5: NEW EXAM CREATOR (N제 vs 모의고사) ================= -->
+  <div id="newExamModal" class="fixed inset-0 z-[60] hidden bg-slate-900/40 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-900">새 시험지 만들기</h3>
+        <button id="closeNewExamModalBtn" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">시험지 제목</label>
+        <input id="newExamTitleField" type="text" value="새 수학 시험지" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-700" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1.5">버전 선택</label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button data-new-mode="nje" class="new-mode-btn p-3 rounded-2xl border-2 border-emerald-700 bg-emerald-50/50 text-left">
+            <div class="text-xs font-bold text-emerald-950">N제 버전</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">1쪽 1~2문항 설정</div>
+          </button>
+          <button data-new-mode="mock" class="new-mode-btn p-3 rounded-2xl border border-slate-200 hover:bg-slate-50 text-left">
+            <div class="text-xs font-bold text-slate-900">모의고사 버전</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">2028 평가원 예시문항 양식</div>
+          </button>
+        </div>
+      </div>
+      <div id="newNjeQppWrap">
+        <label class="block text-xs font-semibold text-slate-600 mb-1.5">페이지당 문항 수</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button data-new-qpp="1" class="new-qpp-btn py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700">1문항 / 쪽</button>
+          <button data-new-qpp="2" class="new-qpp-btn py-2 rounded-xl border-2 border-emerald-700 bg-emerald-50/50 text-xs font-semibold text-emerald-900">2문항 / 쪽</button>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="cancelNewExamBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">취소</button>
+        <button id="createNewExamConfirmBtn" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold">만들기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 6: SIMPLE INPUT PROMPT ================= -->
+  <div id="inputDialogModal" class="fixed inset-0 z-[60] hidden bg-slate-900/40 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl border border-slate-200 p-4 space-y-3">
+      <h3 id="inputDialogTitle" class="font-bold text-sm text-slate-900"></h3>
+      <input id="inputDialogField" type="text" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-700" />
+      <div class="flex justify-end gap-2">
+        <button id="inputDialogCancel" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-600">취소</button>
+        <button id="inputDialogOk" class="px-3.5 py-1.5 rounded-lg bg-emerald-800 text-white text-xs font-semibold">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- 1. THEMES & MATH KEYPAD CONFIG ----------
+    const FONT_PRESETS = [
+      { id: 'kice', name: '평가원 명조·바탕체', desc: '수능·모의평가 기본 바탕/나눔명조', cls: 'font-preset-kice', sample: '실수 전체의 집합에서 연속인 함수' },
+      { id: 'gowun', name: '고운바탕', desc: '부드럽고 단정한 명조 계열', cls: 'font-preset-gowun', sample: '실수 전체의 집합에서 연속인 함수' },
+      { id: 'notoserif', name: '본명조 (Noto Serif)', desc: '또렷하고 무게감 있는 세리프', cls: 'font-preset-notoserif', sample: '실수 전체의 집합에서 연속인 함수' },
+      { id: 'gothic', name: '본고딕 (Noto Sans)', desc: '깔끔한 N제·교재용 고딕체', cls: 'font-preset-gothic', sample: '실수 전체의 집합에서 연속인 함수' },
+      { id: 'nanumgothic', name: '나눔고딕', desc: '가독성 높은 부드러운 고딕체', cls: 'font-preset-nanumgothic', sample: '실수 전체의 집합에서 연속인 함수' },
+      { id: 'gowundodum', name: '고운돋움', desc: '워크북·필기감에 어울리는 돋움체', cls: 'font-preset-gowundodum', sample: '실수 전체의 집합에서 연속인 함수' }
+    ];
+
+    function getExamFontClass(ex) {
+      const fid = (ex && ex.fontStyle) || (ex && ex.mode === 'mock' ? 'kice' : 'gothic');
+      const found = FONT_PRESETS.find(f => f.id === fid) || FONT_PRESETS[0];
+      return found.cls;
+    }
+
+    const NJE_THEMES = [
+      { id: 'purple-nje', name: '퍼플 N제', desc: '보라색 포인트 · N제', accent: '#5b21b6', bgSoft: '#f5f3ff', badgeBg: '#ede9fe', badgeText: '#4c1d95' },
+      { id: 'blue-nje', name: '블루 N제', desc: '선명한 블루 포인트 · N제', accent: '#1d4ed8', bgSoft: '#eff6ff', badgeBg: '#dbeafe', badgeText: '#1e3a8a' },
+      { id: 'navy-nje', name: '네이비 N제', desc: '차분한 네이비 · N제', accent: '#0f172a', bgSoft: '#f8fafc', badgeBg: '#e2e8f0', badgeText: '#0f172a' }
+    ];
+
+    const MATH_PAD = {
+      '자주': [
+        { label: '분수', tex: '\\frac{}{}' },
+        { label: '지수 x²', tex: '^{}' },
+        { label: '아래첨자', tex: '_{}' },
+        { label: '제곱근', tex: '\\sqrt{}' },
+        { label: 'n제곱근', tex: '\\sqrt[]{}' },
+        { label: '( )', tex: '\\left(  \\right)' },
+        { label: '| |', tex: '\\left|  \\right|' },
+        { label: '{ }', tex: '\\left\\{  \\right\\}' },
+        { label: '×', tex: '\\times ' },
+        { label: '÷', tex: '\\div ' },
+        { label: '±', tex: '\\pm ' },
+        { label: '≠', tex: '\\neq ' },
+        { label: '≤', tex: '\\le ' },
+        { label: '≥', tex: '\\ge ' },
+        { label: '∞', tex: '\\infty ' },
+        { label: 'π', tex: '\\pi ' }
+      ],
+      '괄호': [
+        { label: '( )', tex: '\\left(  \\right)' },
+        { label: '[ ]', tex: '\\left[  \\right]' },
+        { label: '{ }', tex: '\\left\\{  \\right\\}' },
+        { label: '절댓값', tex: '\\left|  \\right|' },
+        { label: '연립', tex: '\\begin{cases}  \\\\  \\end{cases}' },
+        { label: '2×2 행렬', tex: '\\begin{pmatrix}  &  \\\\  &  \\end{pmatrix}' }
+      ],
+      '함수·미적분': [
+        { label: 'lim', tex: '\\lim_{x \\to } ' },
+        { label: 'Σ', tex: '\\sum_{k=1}^{n} ' },
+        { label: '∫ 정적분', tex: '\\int_{a}^{b}  \\, dx' },
+        { label: 'log', tex: '\\log_{}{} ' },
+        { label: 'ln', tex: '\\ln ' },
+        { label: 'sin', tex: '\\sin ' },
+        { label: 'cos', tex: '\\cos ' },
+        { label: 'tan', tex: '\\tan ' },
+        { label: "f'(x)", tex: "f'(x)" },
+        { label: 'd/dx', tex: '\\frac{d}{dx}' },
+        { label: 'eˣ', tex: 'e^{x}' },
+        { label: '→', tex: '\\to ' }
+      ],
+      '확률': [
+        { label: 'nPr', tex: '{}_{n}\\mathrm{P}_{r}' },
+        { label: 'nCr', tex: '{}_{n}\\mathrm{C}_{r}' },
+        { label: 'nΠr', tex: '{}_{n}\\Pi_{r}' },
+        { label: 'nHr', tex: '{}_{n}\\mathrm{H}_{r}' },
+        { label: 'P(A)', tex: '\\mathrm{P}(A)' },
+        { label: 'E(X)', tex: '\\mathrm{E}(X)' },
+        { label: 'V(X)', tex: '\\mathrm{V}(X)' },
+        { label: 'N(m,σ²)', tex: '\\mathrm{N}(m, \\sigma^2)' }
+      ],
+      '기호·집합': [
+        { label: '∈', tex: '\\in ' },
+        { label: '∉', tex: '\\notin ' },
+        { label: '⊂', tex: '\\subset ' },
+        { label: '∪', tex: '\\cup ' },
+        { label: '∩', tex: '\\cap ' },
+        { label: '∅', tex: '\\emptyset ' },
+        { label: '⇒', tex: '\\Rightarrow ' },
+        { label: '⇔', tex: '\\Leftrightarrow ' }
+      ],
+      '문자·기하': [
+        { label: 'α', tex: '\\alpha ' },
+        { label: 'β', tex: '\\beta ' },
+        { label: 'γ', tex: '\\gamma ' },
+        { label: 'θ', tex: '\\theta ' },
+        { label: '∠', tex: '\\angle ' },
+        { label: '△', tex: '\\triangle ' },
+        { label: '⊥', tex: '\\perp ' },
+        { label: '∥', tex: '\\parallel ' },
+        { label: '선분', tex: '\\overline{AB}' },
+        { label: '벡터', tex: '\\overrightarrow{AB}' }
+      ]
+    };
+
+    // ---------- 2. INITIAL SAMPLE DATA (N제 + 2028 예시문항 모의고사) ----------
+    // 2028학년도 예시문항 30문항 기준 배점 및 객관식/단답형 구조 (총 100점)
+    const MOCK_2028_BLUEPRINT = [
+      { points: 2, type: 'mc' }, { points: 2, type: 'mc' }, { points: 2, type: 'mc' }, // 1~3
+      { points: 3, type: 'mc' }, { points: 3, type: 'mc' }, { points: 3, type: 'mc' }, // 4~6
+      { points: 3, type: 'mc' }, { points: 3, type: 'mc' }, { points: 3, type: 'mc' }, // 7~9
+      { points: 3, type: 'mc' }, { points: 3, type: 'mc' }, { points: 3, type: 'mc' }, { points: 3, type: 'mc' }, // 10~13
+      { points: 4, type: 'mc' }, { points: 4, type: 'mc' }, { points: 4, type: 'mc' }, { points: 4, type: 'mc' }, // 14~17
+      { points: 4, type: 'mc' }, { points: 4, type: 'mc' }, { points: 4, type: 'mc' }, { points: 4, type: 'mc' }, // 18~21
+      { points: 3, type: 'sa' }, { points: 3, type: 'sa' }, { points: 3, type: 'sa' }, { points: 3, type: 'sa' }, // 22~25
+      { points: 4, type: 'sa' }, { points: 4, type: 'sa' }, { points: 4, type: 'sa' }, { points: 4, type: 'sa' }, { points: 4, type: 'sa' }  // 26~30
+    ];
+
+    function createMockQuestionSlot(idx, bp) {
+      const num = idx + 1;
+      return {
+        id: 'q-' + Date.now() + '-' + num,
+        source: `${num}번`,
+        points: bp.points,
+        type: bp.type,
+        stem: '',
+        boxText: '',
+        stemAfter: '',
+        choices: bp.type === 'mc' ? ['', '', '', '', ''] : ['', '', '', '', ''],
+        answer: bp.type === 'mc' ? '1' : '',
+        solution: '',
+        diagram: ''
+      };
+    }
+
+    function createMock30TemplateQuestions() {
+      return MOCK_2028_BLUEPRINT.map((bp, idx) => createMockQuestionSlot(idx, bp));
+    }
+
+    const DEFAULT_STATE = {
+      folders: [
+        { id: 'f-nje', name: 'N제 단원별 문제집' },
+        { id: 'f-mock', name: '2028 모의고사' }
+      ],
+      exams: [
+        {
+          id: 'ex-mock-2028',
+          folderId: 'f-mock',
+          mode: 'mock',
+          questionsPerPage: 4,
+          title: '2028학년도 예시문항 모의고사',
+          status: 'done',
+          themeId: 'kice',
+          headerText: '2028학년도 대학수학능력시험 예시문항 문제지',
+          periodText: '제 2 교시',
+          subjectText: '수학 영역',
+          footerText: '이 문제지에 관한 저작권은 한국교육과정평가원에 있습니다.',
+          updatedAt: '2026-11-20',
+          questions: [
+            {
+              id: 'q-m1',
+              source: '2028 예시문항 1번',
+              points: 2,
+              type: 'mc',
+              stem: '$\\left(3^{\\frac{3}{2}} \\times \\sqrt{3}\\right)^{\\frac{1}{2}}$ 의 값은?',
+              choices: ['$1$', '$2$', '$3$', '$4$', '$5$'],
+              answer: '3',
+              solution: '$\\left(3^{\\frac{3}{2}} \\times 3^{\\frac{1}{2}}\\right)^{\\frac{1}{2}} = \\left(3^2\\right)^{\\frac{1}{2}} = 3$ 이다.',
+              diagram: ''
+            },
+            {
+              id: 'q-m2',
+              source: '2028 예시문항 2번',
+              points: 2,
+              type: 'mc',
+              stem: '실수 전체의 집합에서 연속인 함수 $f(x)$가\n$$\\lim_{x \\to 1} (f(x) + 5) = 2f(1)$$\n을 만족시킬 때, $f(1)$의 값은?',
+              choices: ['$1$', '$2$', '$3$', '$4$', '$5$'],
+              answer: '5',
+              solution: '함수 $f(x)$가 $x=1$에서 연속이므로 $\\lim_{x \\to 1} f(x) = f(1)$이다.\n따라서 $f(1) + 5 = 2f(1)$에서 $f(1) = 5$이다.',
+              diagram: ''
+            },
+            {
+              id: 'q-m3',
+              source: '2028 예시문항 3번',
+              points: 2,
+              type: 'mc',
+              stem: '숫자 $1, 2, 3, 4, 5$ 중에서 중복을 허락하여 $4$개를 택해 일렬로 나열하여 만들 수 있는 네 자리의 자연수 중 짝수의 개수는?',
+              choices: ['$150$', '$200$', '$250$', '$300$', '$350$'],
+              answer: '3',
+              solution: '일의 자리 숫자는 $2$ 또는 $4$의 $2$가지이고, 나머지 세 자리는 각각 $5$가지씩이므로 $5^3 \\times 2 = 250$이다.',
+              diagram: ''
+            },
+            {
+              id: 'q-m4',
+              source: '2028 예시문항 4번',
+              points: 3,
+              type: 'mc',
+              stem: '모든 항이 양수인 등비수열 $\\{a_n\\}$에 대하여\n$$a_4 = 4a_2, \\quad a_1 + a_2 = 12$$\n일 때, $a_5$의 값은?',
+              choices: ['$48$', '$52$', '$56$', '$60$', '$64$'],
+              answer: '5',
+              solution: '공비를 $r\\,(r>0)$이라 하면 $r^2 = 4$이므로 $r=2$이다.\n$a_1(1+2)=12$에서 $a_1=4$이므로 $a_5 = 4 \\times 2^4 = 64$이다.',
+              diagram: ''
+            },
+            {
+              id: 'q-m22',
+              source: '2028 예시문항 22번',
+              points: 3,
+              type: 'sa',
+              stem: '$\\log_{(7-a)}(2a-3)$이 정의되도록 하는 모든 자연수 $a$의 값의 합을 구하시오.',
+              choices: ['', '', '', '', ''],
+              answer: '14',
+              solution: '밑 조건: $7-a > 0$이고 $7-a \\neq 1$이므로 $a < 7, a \\neq 6$.\n진수 조건: $2a-3 > 0$이므로 $a > \\frac{3}{2}$.\n자연수 $a$는 $2, 3, 4, 5$이므로 모든 자연수 $a$의 값의 합은 $2+3+4+5=14$이다.',
+              diagram: ''
+            }
+          ]
+        },
+        {
+          id: 'ex-nje-1',
+          folderId: 'f-nje',
+          mode: 'nje',
+          questionsPerPage: 2,
+          title: '지수로그 N제',
+          status: 'draft',
+          themeId: 'purple-nje',
+          headerText: '',
+          periodText: '',
+          subjectText: '수학Ⅰ',
+          footerText: '개인 학습용 N제 워크북',
+          updatedAt: '2026-11-20',
+          questions: [
+            {
+              id: 'q-n1',
+              source: '지수로그 22번 문항',
+              points: 4,
+              type: 'sa',
+              stem: '실수 $a\\,(a>1)$와 $c$, 직사각형 $ABCD$가 다음 조건을 만족시킨다.',
+              boxText: '(가) 두 곡선 $y=a^x$, $y=-\\frac{1}{2}x^2+\\frac{3}{4}x+1$은 모두 점 $A, B$를 지난다.\n(나) 두 점 $C, D$는 곡선 $y=\\log_a(x-c)-c$ 위의 점이고, 직선 $AD$는 점 $\\left(\\frac{9}{4}, -\\frac{9}{4}\\right)$를 지난다.\n(다) 점 $B$는 제1사분면 위의 점이 아니다.',
+              stemAfter: '점 $C$와 직선 $x=c$ 사이의 거리를 $d$라 하자. 조건을 만족시키는 실수 $c$의 값이 오직 하나 존재하도록 하는 실수 $a$에 대하여 $16a+4\\left(d-\\frac{1}{d}\\right)$의 값을 구하시오.',
+              choices: ['', '', '', '', ''],
+              answer: '',
+              solution: '조건 (가), (다)에서 두 곡선 $y=a^x$과 $y=-\\frac{1}{2}x^2+\\frac{3}{4}x+1$의 교점 중 제1사분면 위의 점이 아닌 점 $B$의 위치를 먼저 찾고, 조건 (나)의 $y=\\log_a(x-c)-c$가 $y=a^x$을 직선 $y=x-c$에 대하여 대칭이동한 곡선임을 이용해 직사각형 $ABCD$가 유일하게 결정되는 $c$와 $a$의 조건을 구한다.',
+              diagram: ''
+            },
+            {
+              id: 'q-n2',
+              source: '기출 변형 2번',
+              points: 4,
+              type: 'sa',
+              stem: '실수 $t$에 대하여 곡선 $y = \\log_2(x - t) + t$ 가 직선 $y = x - \\frac{9}{4}$ 와 만나는 두 점 중 $x$좌표가 작은 점을 $A$라 하자. $x = \\frac{1}{4}$ 일 때 $y$좌표의 최솟값과 관련된 $100(a+b)$ 의 값을 구하시오.',
+              choices: ['', '', '', '', ''],
+              answer: '125',
+              solution: '점 $A\\left(\\frac{1}{4}, -2\\right)$ 를 기준으로 두 곡선의 관계를 조사하면 된다.',
+              diagram: ''
+            }
+          ]
+        }
+      ]
+    };
+
+    // ---------- 3. LOCAL STORAGE + INDEXEDDB PERSISTENCE ----------
+    const DB_NAME = 'MathExamWorkspaceDB';
+    const STORE_NAME = 'workspace';
+    let appState = null;
+    let uiState = {
+      dashTab: 'exams',
+      selectedFolder: 'all',
+      modeFilter: 'all',
+      statusFilter: 'all',
+      searchQuery: '',
+      bankQuery: '',
+      activeExamId: null,
+      activeQuestionId: null,
+      mobilePane: 'problem',
+      mathTargetId: null,
+      mathCat: '자주',
+      newExamMode: 'nje',
+      newExamQpp: 2
+    };
+
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadState() {
+      try {
+        const db = await openIDB();
+        const data = await new Promise((res, rej) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const r = tx.objectStore(STORE_NAME).get('state_v3');
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => rej(r.error);
+        });
+        if (data && data.exams) return data;
+      } catch (e) {}
+      try {
+        const ls = localStorage.getItem('math_exam_workspace_v3');
+        if (ls) return JSON.parse(ls);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    async function saveState() {
+      try { localStorage.setItem('math_exam_workspace_v3', JSON.stringify(appState)); } catch (e) {}
+      try {
+        const db = await openIDB();
+        await new Promise((res, rej) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const r = tx.objectStore(STORE_NAME).put(appState, 'state_v3');
+          r.onsuccess = () => res();
+          r.onerror = () => rej(r.error);
+        });
+      } catch (e) {}
+    }
+
+    // ---------- 4. UTILITIES ----------
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function openInputDialog(title, defaultVal = '') {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('inputDialogModal');
+        const field = document.getElementById('inputDialogField');
+        document.getElementById('inputDialogTitle').textContent = title;
+        field.value = defaultVal;
+        modal.classList.remove('hidden');
+        field.focus();
+        const cleanup = (val) => {
+          modal.classList.add('hidden');
+          document.getElementById('inputDialogOk').onclick = null;
+          document.getElementById('inputDialogCancel').onclick = null;
+          resolve(val);
+        };
+        document.getElementById('inputDialogOk').onclick = () => cleanup(field.value.trim());
+        document.getElementById('inputDialogCancel').onclick = () => cleanup(null);
+      });
+    }
+
+    function upgradeInlineFracs(raw) {
+      // Convert \frac to \dfrac (like KICE exam papers) in both $...$ and $$...$$, except inside ^{...} or _{...}
+      return (raw || '').replace(/\$\$([\s\S]*?)\$\$|\$([^$]+?)\$/g, (full, dispBody, inlineBody) => {
+        const body = dispBody !== undefined ? dispBody : inlineBody;
+        if (!body) return full;
+        const isDisp = dispBody !== undefined;
+        let out = '';
+        const stack = [];
+        for (let i = 0; i < body.length; i++) {
+          const ch = body[i];
+          if (ch === '{') {
+            const prev = body[i - 1];
+            const parentSubSup = stack.length ? stack[stack.length - 1] : false;
+            stack.push(parentSubSup || prev === '^' || prev === '_');
+            out += ch;
+          } else if (ch === '}') {
+            if (stack.length) stack.pop();
+            out += ch;
+          } else if (body.startsWith('\\frac', i) && !/[a-zA-Z]/.test(body[i + 5] || '')) {
+            const inSubSup = stack.some(Boolean);
+            const inCases = /\\begin\{cases\}/.test(body.slice(0, i)) && !inSubSup;
+            out += (inSubSup && !inCases) ? '\\textstyle\\frac' : '\\dfrac';
+            i += 4;
+          } else if (body.startsWith('\\lim', i) && !/[a-zA-Z]/.test(body[i + 4] || '') && !body.slice(i + 4).trimStart().startsWith('\\limits')) {
+            const inSubSup = stack.some(Boolean);
+            out += inSubSup ? '\\lim' : '\\lim\\limits';
+            i += 3;
+          } else if (body.startsWith('\\sum', i) && !/[a-zA-Z]/.test(body[i + 4] || '') && !body.slice(i + 4).trimStart().startsWith('\\limits')) {
+            const inSubSup = stack.some(Boolean);
+            out += inSubSup ? '\\sum' : '\\sum\\limits';
+            i += 3;
+          } else {
+            out += ch;
+          }
+        }
+        return (isDisp ? '$$' : '$') + out + (isDisp ? '$$' : '$');
+      });
+    }
+
+    const KATEX_CACHE = new Map();
+const mathEscHtml = (s) => (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const mathEscText = (s) => mathEscHtml(s).replace(/\n/g, '<br/>');
+
+function katexHtml(tex, display) {
+  const key = (display ? 'D' : 'I') + tex;
+  let h = KATEX_CACHE.get(key);
+  if (h === undefined) {
+    h = katex.renderToString(tex, { displayMode: display, throwOnError: false });
+    if (KATEX_CACHE.size > 5000) KATEX_CACHE.clear();
+    KATEX_CACHE.set(key, h);
+  }
+  return h;
+}
+
+function renderPlainWithSq(str) {
+  const parts = (str || '').split(/\[네모\]([\s\S]*?)\[\/네모\]/g);
+  let out = '';
+  for (let i = 0; i < parts.length; i++) {
+    if (i % 2 === 1) {
+      const inner = parts[i].replace(/^(\s*)\(([^()]*)\)(\s*)$/, '$1$2$3');
+      out += `<span class="inline-sq">${mathEscHtml(inner)}</span>`;
+    } else {
+      out += mathEscText(parts[i]);
+    }
+  }
+  return out;
+}
+
+function renderSegmentWithMath(segment) {
+  // $$...$$ 와 $...$ 를 먼저 토큰화한 뒤 줄바꿈을 <br/>로 바꾼다 (aligned/cases 가 깨지지 않도록)
+  const tokens = [];
+  const re = /\$\$([\s\S]*?)\$\$|\$([^$]+?)\$/g;
+  let lastIdx = 0;
+  let m;
+  while ((m = re.exec(segment)) !== null) {
+    if (m.index > lastIdx) tokens.push({ type: 'text', val: segment.slice(lastIdx, m.index) });
+    if (m[1] !== undefined) {
+      tokens.push({ type: 'math', display: true, val: m[1] });
+    } else {
+      const body = m[2];
+      const isBlockEnv = /\\begin\{(aligned|alignedat|gather|gathered|align|array)\}/.test(body) || body.includes('\n');
+      tokens.push({ type: 'math', display: isBlockEnv, val: body });
+    }
+    lastIdx = re.lastIndex;
+  }
+  if (lastIdx < segment.length) tokens.push({ type: 'text', val: segment.slice(lastIdx) });
+
+  return tokens.map(tk => {
+    if (tk.type === 'text') return renderPlainWithSq(tk.val);
+    if (typeof katex !== 'undefined') {
+      try {
+        const tex = tk.val.trim();
+        const texWithBox = tex.replace(/\[네모\]([\s\S]*?)\[\/네모\]/g, (_, inner) => {
+          const mParen = inner.match(/^(\s*)\(([^()]*)\)(\s*)$/);
+          const rawLabel = mParen ? (mParen[1] + '(' + mParen[2] + ')' + mParen[3]) : ('(' + inner + ')');
+          const safeTex = rawLabel.replace(/[{}]/g, '').replace(/ /g, '\\ ');
+          return `\\fbox{\\text{${safeTex}}}`;
+        });
+        let h = katexHtml(texWithBox, tk.display);
+        if (!tk.display && /\\(d?frac|lim|sum|int|binom)/.test(tk.val)) h = h.replace('class="katex"', 'class="katex katex-tall"');
+        if (tk.display) return `<span class="mwrap" data-display="1" data-tex="${encodeURIComponent(tex)}" style="display:block">${h}</span>`;
+        return h;
+      } catch (e) {}
+    }
+    return mathEscHtml(tk.display ? `$$${tk.val}$$` : `$${tk.val}$`);
+  }).join('');
+}
+
+  const BOX_LBL = '(?:\\([가-힣]\\)|\\(\\d{1,2}\\)|[ㄱ-ㅎ]\\.)';
+const BOX_HEAD_RE = new RegExp('^\\s*(' + BOX_LBL + ')\\s*([\\s\\S]*)$');
+const BOX_SPLIT_RE = new RegExp('\\n(?=\\s*' + BOX_LBL + ')');
+
+function renderBoxLines(raw) {
+  const chunks = raw.replace(/^\n+|\n+$/g, '').split(BOX_SPLIT_RE);
+  if (!chunks.some(c => BOX_HEAD_RE.test(c))) return renderSegmentWithMath(raw);
+  const cells = chunks.map(chunk => {
+    const m = chunk.match(BOX_HEAD_RE);
+    if (!m) return `<div style="grid-column:1/-1">${renderSegmentWithMath(chunk)}</div>`;
+    return `<div>${m[1]}</div><div>${renderSegmentWithMath(m[2].trim())}</div>`;
+  });
+  return `<div style="display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:0.5em;">${cells.join('')}</div>`;
+}
+
+    const MATH_HTML_CACHE = new Map();
+
+function buildMathHtml(text, boxMode) {
+  const raw = upgradeInlineFracs(text);
+  if (!raw) return '<span class="text-slate-400 text-xs">내용을 입력하면 여기에 수식이 렌더링됩니다.</span>';
+  if (boxMode) return renderBoxLines(raw);
+  const parts = raw.split(/\[박스\]([\s\S]*?)\[\/박스\]/g);
+  let html = '';
+  for (let i = 0; i < parts.length; i++) {
+    if (i % 2 === 1) {
+      const inner = parts[i].replace(/^\n+|\n+$/g, '');
+      html += `<div class="border border-black px-3 py-2.5 my-2.5 text-[0.94em] leading-[1.7] bg-white text-black">${renderBoxLines(inner)}</div>`;
+    } else {
+      let seg = parts[i];
+      if (i > 0) seg = seg.replace(/^\s+/, '');
+      if (i < parts.length - 1) seg = seg.replace(/\s+$/, '');
+      html += renderSegmentWithMath(seg);
+    }
+  }
+  return html;
+}
+
+function renderMathInElementSafe(el, text) {
+  if (!el) return;
+  const t = (text || '').trim();
+  const boxMode = el.id === 'qBoxPreview' || el.classList.contains('box-math');
+  const key = (boxMode ? 'B' : 'N') + t;
+  let html = MATH_HTML_CACHE.get(key);
+  if (html === undefined) {
+    html = buildMathHtml(t, boxMode);
+    if (typeof katex !== 'undefined') {
+      if (MATH_HTML_CACHE.size > 3000) MATH_HTML_CACHE.clear();
+      MATH_HTML_CACHE.set(key, html);
+    }
+  }
+  el.innerHTML = html;
+}
+    function getActiveExam() {
+      return appState.exams.find(e => e.id === uiState.activeExamId) || null;
+    }
+
+    function getActiveQuestion() {
+      const ex = getActiveExam();
+      if (!ex) return null;
+      return ex.questions.find(q => q.id === uiState.activeQuestionId) || ex.questions[0] || null;
+    }
+
+    function statusBadge(status) {
+      if (status === 'done') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">완료</span>';
+      if (status === 'shared') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800">보관</span>';
+      return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">작성 중</span>';
+    }
+
+    function modeBadge(ex) {
+      if (ex.mode === 'mock') {
+        return '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-900 text-white">2028 모의고사</span>';
+      }
+      return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-100 text-violet-900">N제 · ${ex.questionsPerPage || 2}문항/쪽</span>`;
+    }
+
+    // ---------- 5. DASHBOARD RENDER ----------
+    function renderDashboard() {
+      const folderList = document.getElementById('folderList');
+      const totalCount = appState.exams.length;
+      const noFolderCount = appState.exams.filter(e => !e.folderId).length;
+      const items = [
+        { id: 'all', name: '모든 시험지', count: totalCount, icon: 'layout-grid' },
+        { id: 'none', name: '폴더 없음', count: noFolderCount, icon: 'folder' },
+        ...appState.folders.map(f => ({
+          id: f.id,
+          name: f.name,
+          count: appState.exams.filter(e => e.folderId === f.id).length,
+          icon: 'folder-open'
+        }))
+      ];
+
+      folderList.innerHTML = items.map(f => {
+        const active = uiState.selectedFolder === f.id;
+        return `
+          <button data-folder-id="${f.id}" class="folder-btn shrink-0 flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors ${active ? 'bg-emerald-100/80 text-emerald-900 font-semibold' : 'bg-white lg:bg-transparent border lg:border-0 border-slate-200 text-slate-600 hover:bg-slate-100'}">
+            <span class="flex items-center gap-2 truncate"><i data-lucide="${f.icon}" class="w-4 h-4 shrink-0"></i><span class="truncate">${f.name}</span></span>
+            <span class="text-[11px] opacity-75">${f.count}</span>
+          </button>`;
+      }).join('');
+
+      folderList.querySelectorAll('.folder-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.selectedFolder = btn.dataset.folderId;
+          renderDashboard();
+        });
+      });
+
+      const q = uiState.searchQuery.toLowerCase();
+      const filtered = appState.exams.filter(e => {
+        if (uiState.selectedFolder === 'none' && e.folderId) return false;
+        if (uiState.selectedFolder !== 'all' && uiState.selectedFolder !== 'none' && e.folderId !== uiState.selectedFolder) return false;
+        if (uiState.modeFilter !== 'all' && e.mode !== uiState.modeFilter) return false;
+        if (uiState.statusFilter !== 'all' && e.status !== uiState.statusFilter) return false;
+        if (q && !e.title.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const examGrid = document.getElementById('examGrid');
+      if (filtered.length === 0) {
+        examGrid.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">조건에 맞는 시험지가 없습니다.</div>`;
+      } else {
+        examGrid.innerHTML = filtered.map(ex => {
+          const isMock = ex.mode === 'mock';
+          const theme = NJE_THEMES.find(t => t.id === ex.themeId) || NJE_THEMES[0];
+          const accent = isMock ? '#111827' : theme.accent;
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-emerald-700/40 transition-colors shadow-sm">
+              <div class="flex items-start gap-3 min-w-0 cursor-pointer open-exam-trigger" data-exam-id="${ex.id}">
+                <div class="w-10 h-12 rounded-lg border border-slate-200 shrink-0 flex flex-col overflow-hidden bg-white">
+                  <div class="h-2.5" style="background:${accent}"></div>
+                  <div class="flex-1 p-1 space-y-1">
+                    <div class="h-1 bg-slate-200 rounded w-3/4"></div>
+                    <div class="h-1 bg-slate-200 rounded w-1/2"></div>
+                  </div>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h3 class="font-bold text-sm sm:text-base text-slate-900 truncate">${ex.title}</h3>
+                    ${modeBadge(ex)}
+                    ${statusBadge(ex.status)}
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
+                    <span>${isMock ? '평가원 2단 양식' : theme.name}</span>
+                    <span>·</span>
+                    <span>${ex.questions.length}문항</span>
+                    <span>·</span>
+                    <span>${ex.updatedAt}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+                <button data-exam-id="${ex.id}" class="open-exam-trigger px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">편집</button>
+                <button data-preview-id="${ex.id}" class="quick-preview-btn px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1">
+                  <i data-lucide="eye" class="w-3.5 h-3.5"></i> 미리보기
+                </button>
+                <button data-del-exam="${ex.id}" class="del-exam-btn p-1.5 rounded-xl hover:bg-rose-50 text-slate-400 hover:text-rose-600" title="삭제">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      examGrid.querySelectorAll('.open-exam-trigger').forEach(el => {
+        el.addEventListener('click', () => openExamEditor(el.dataset.examId));
+      });
+      examGrid.querySelectorAll('.quick-preview-btn').forEach(el => {
+        el.addEventListener('click', () => {
+          uiState.activeExamId = el.dataset.previewId;
+          openPreviewModal();
+        });
+      });
+      examGrid.querySelectorAll('.del-exam-btn').forEach(el => {
+        el.addEventListener('click', () => {
+          if (appState.exams.length <= 1) {
+            showToast('최소 1개의 시험지는 유지해야 합니다.');
+            return;
+          }
+          appState.exams = appState.exams.filter(x => x.id !== el.dataset.delExam);
+          saveState();
+          renderDashboard();
+          showToast('시험지를 삭제했습니다.');
+        });
+      });
+
+      if (uiState.dashTab === 'bank') renderQuestionBank();
+               if (window.lucide) lucide.createIcons();
+    }
+
+    function renderQuestionBank() {
+      const bankList = document.getElementById('bankList');
+      const bq = uiState.bankQuery.toLowerCase();
+      const rows = [];
+      appState.exams.forEach(ex => {
+        ex.questions.forEach((q, idx) => {
+          const hay = (q.stem + ' ' + q.source + ' ' + ex.title).toLowerCase();
+          if (!bq || hay.includes(bq)) rows.push({ ex, q, num: idx + 1 });
+        });
+      });
+      bankList.innerHTML = rows.map(({ ex, q, num }) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span class="font-semibold text-emerald-800">${ex.title} · ${num}번 (${q.points}점)</span>
+            <button data-exam-id="${ex.id}" data-q-id="${q.id}" class="bank-jump-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">열기</button>
+          </div>
+          <div class="text-xs text-slate-400 truncate">${q.source || '출처 없음'}</div>
+          <div class="bank-stem text-sm text-slate-900 line-clamp-3" data-raw="${encodeURIComponent(q.stem)}"></div>
+        </div>
+      `).join('') || '<div class="text-sm text-slate-500 p-4">검색 결과가 없습니다.</div>';
+
+      bankList.querySelectorAll('.bank-stem').forEach(el => {
+        renderMathInElementSafe(el, decodeURIComponent(el.dataset.raw));
+      });
+      bankList.querySelectorAll('.bank-jump-btn').forEach(btn => {
+        btn.addEventListener('click', () => openExamEditor(btn.dataset.examId, btn.dataset.qId));
+      });
+    }
+
+    // ---------- 6. EDITOR RENDER ----------
+    function openExamEditor(examId, questionId = null) {
+      uiState.activeExamId = examId;
+      const ex = getActiveExam();
+      if (!ex) return;
+      uiState.activeQuestionId = questionId || (ex.questions[0] ? ex.questions[0].id : null);
+      document.getElementById('dashboardView').classList.add('hidden');
+      document.getElementById('editorView').classList.remove('hidden');
+      renderEditor();
+    }
+
+    let lastIsLg = window.innerWidth >= 1024;
+    function updateEditorPaneVisibility() {
+      const isLg = window.innerWidth >= 1024;
+      const outlinePane = document.getElementById('outlinePane');
+      const problemPane = document.getElementById('problemPane');
+      const solutionPane = document.getElementById('solutionPane');
+      if (!isLg) {
+        outlinePane.classList.toggle('hidden', uiState.mobilePane !== 'outline');
+        outlinePane.classList.toggle('flex', uiState.mobilePane === 'outline');
+        outlinePane.classList.toggle('w-full', uiState.mobilePane === 'outline');
+        problemPane.classList.toggle('hidden', uiState.mobilePane !== 'problem');
+        solutionPane.classList.toggle('hidden', uiState.mobilePane !== 'solution');
+      } else {
+        outlinePane.classList.remove('hidden', 'w-full');
+        outlinePane.classList.add('flex');
+        problemPane.classList.remove('hidden');
+        solutionPane.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.mobile-pane-btn').forEach(b => {
+        const active = b.dataset.pane === uiState.mobilePane;
+        b.className = `mobile-pane-btn flex-1 py-1.5 rounded-lg text-xs ${active ? 'font-semibold bg-emerald-50 text-emerald-900' : 'font-medium text-slate-600'}`;
+      });
+    }
+
+    function renderEditor() {
+      const ex = getActiveExam();
+      if (!ex) return;
+      document.getElementById('editorTitleInput').value = ex.title;
+      document.getElementById('editorStatusLabel').textContent = ex.status === 'done' ? '완료' : (ex.status === 'shared' ? '보관' : '작성 중');
+      document.getElementById('outlineQCount').textContent = ex.questions.length;
+      document.getElementById('mobileQCount').textContent = ex.questions.length;
+
+      const modeBadgeBtn = document.getElementById('editorModeBadgeBtn');
+      if (ex.mode === 'mock') {
+        modeBadgeBtn.className = 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white shrink-0';
+        modeBadgeBtn.textContent = '2028 모의고사';
+      } else {
+        modeBadgeBtn.className = 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-violet-100 text-violet-900 shrink-0';
+        modeBadgeBtn.textContent = `N제 · ${ex.questionsPerPage || 2}문항/쪽`;
+      }
+
+      updateEditorPaneVisibility();
+
+      const outlineList = document.getElementById('outlineList');
+      outlineList.innerHTML = ex.questions.map((q, idx) => {
+        const active = q.id === uiState.activeQuestionId;
+        const previewText = q.stem.replace(/\$/g, '').slice(0, 26) || '빈 문항';
+        return `
+          <button data-q-id="${q.id}" class="outline-item w-full text-left px-3 py-2.5 rounded-xl text-xs transition-colors ${active ? 'bg-emerald-50 border border-emerald-200 text-emerald-950 font-semibold' : 'hover:bg-slate-50 text-slate-700'}">
+            <div class="flex items-center justify-between">
+              <span>${idx + 1}번 (${q.type === 'sa' ? '단답' : '객관'})</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${q.points}점</span>
+            </div>
+            <div class="text-[11px] text-slate-500 truncate mt-0.5">${previewText}</div>
+          </button>`;
+      }).join('');
+
+      outlineList.querySelectorAll('.outline-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.activeQuestionId = btn.dataset.qId;
+          if (window.innerWidth < 1024) uiState.mobilePane = 'problem';
+          renderEditor();
+        });
+      });
+
+      const q = getActiveQuestion();
+      if (!q) return;
+      const qIdx = ex.questions.findIndex(x => x.id === q.id);
+      document.getElementById('currentQBadge').textContent = `${qIdx + 1}번 문항`;
+      document.getElementById('qPointsSelect').value = String(q.points);
+      document.getElementById('qTypeSelect').value = q.type;
+      const qBreakEl = document.getElementById('qBreakSelect');
+      qBreakEl.classList.toggle('hidden', ex.mode !== 'mock');
+      qBreakEl.value = q.pageBreak || 'auto';
+      document.getElementById('qSourceInput').value = q.source || '';
+      document.getElementById('qStemInput').value = q.stem || '';
+      document.getElementById('qBoxInput').value = q.boxText || '';
+      document.getElementById('qStemAfterInput').value = q.stemAfter || '';
+      document.getElementById('qSolutionInput').value = q.solution || '';
+
+      const boxWrap = document.getElementById('qBoxEditorWrap');
+      const boxPrev = document.getElementById('qBoxPreview');
+      const afterPrev = document.getElementById('qStemAfterPreview');
+      if (q.boxText && q.boxText.trim()) {
+        boxWrap.classList.remove('hidden');
+        boxPrev.classList.remove('hidden');
+        renderMathInElementSafe(boxPrev, q.boxText);
+      } else {
+        boxWrap.classList.toggle('hidden', !q._showBox);
+        boxPrev.classList.add('hidden');
+      }
+      if (q.stemAfter && q.stemAfter.trim()) {
+        afterPrev.classList.remove('hidden');
+        renderMathInElementSafe(afterPrev, q.stemAfter);
+      } else {
+        afterPrev.classList.add('hidden');
+      }
+
+      const stemImgWrap = document.getElementById('stemImagePreviewWrap');
+      if (q.stemImage) {
+        stemImgWrap.classList.remove('hidden');
+        document.getElementById('stemImagePreviewImg').src = q.stemImage;
+      } else {
+        stemImgWrap.classList.add('hidden');
+      }
+
+      const fontCls = getExamFontClass(ex);
+      ['qStemPreview', 'qBoxPreview', 'qStemAfterPreview', 'qSolutionPreview'].forEach(pid => {
+        const el = document.getElementById(pid);
+        FONT_PRESETS.forEach(fp => el.classList.remove(fp.cls));
+        el.classList.add(fontCls);
+      });
+      renderMathInElementSafe(document.getElementById('qStemPreview'), q.stem);
+      renderMathInElementSafe(document.getElementById('qSolutionPreview'), q.solution);
+
+      const mcCard = document.getElementById('mcChoicesCard');
+      const saCard = document.getElementById('saAnswerCard');
+      if (q.type === 'mc') {
+        mcCard.classList.remove('hidden');
+        saCard.classList.add('hidden');
+        const symbols = ['①', '②', '③', '④', '⑤'];
+        const list = document.getElementById('choicesEditorList');
+        list.innerHTML = symbols.map((sym, i) => {
+          const isAns = String(q.answer) === String(i + 1);
+          return `
+            <div class="flex items-center gap-2">
+              <button data-ans="${i + 1}" class="set-ans-btn w-8 h-8 rounded-xl text-sm font-bold shrink-0 transition-colors ${isAns ? 'bg-emerald-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${sym}</button>
+              <textarea id="choiceInput_${i}" data-cidx="${i}" rows="1" placeholder="보기 ${i + 1} (5줄 한꺼번에 붙여넣기 가능)" class="choice-input flex-1 text-xs sm:text-sm font-mono border border-slate-200 rounded-xl px-3 py-1.5 focus:outline-none focus:border-emerald-700 resize-none leading-snug">${(q.choices[i] || '').replace(/</g, '&lt;')}</textarea>
+              <button data-target="choiceInput_${i}" class="open-math-btn p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0" title="수식 입력">
+                <i data-lucide="sigma" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>`;
+        }).join('');
+
+        list.querySelectorAll('.set-ans-btn').forEach(b => {
+          b.addEventListener('click', () => {
+            q.answer = b.dataset.ans;
+            ex.updatedAt = new Date().toISOString().slice(0, 10);
+            saveState();
+            renderEditor();
+          });
+        });
+        list.querySelectorAll('.choice-input').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const cidx = Number(inp.dataset.cidx);
+            const lines = inp.value
+              .split(/\r?\n/)
+              .map(line => line.replace(/^\s*(?:[①②③④⑤]|[1-5][.)\]]|[(][1-5][)])\s*/, '').trim())
+              .filter(line => line.length > 0);
+
+            if (lines.length >= 2) {
+              for (let k = 0; k < 5; k++) {
+                const targetIdx = cidx + k;
+                if (targetIdx < 5 && k < lines.length) {
+                  q.choices[targetIdx] = lines[k];
+                  const el = document.getElementById('choiceInput_' + targetIdx);
+                  if (el) el.value = lines[k];
+                }
+              }
+              ex.updatedAt = new Date().toISOString().slice(0, 10);
+              saveState();
+              showToast(`${Math.min(lines.length, 5 - cidx)}개 보기에 자동으로 나눴습니다.`);
+              return;
+            }
+
+            q.choices[cidx] = inp.value;
+            ex.updatedAt = new Date().toISOString().slice(0, 10);
+            saveState();
+          });
+        });
+        list.querySelectorAll('.open-math-btn').forEach(b => {
+          b.addEventListener('click', () => openMathModal(b.dataset.target));
+        });
+      } else {
+        mcCard.classList.add('hidden');
+        saCard.classList.remove('hidden');
+        document.getElementById('qSaAnswerInput').value = q.answer || '';
+      }
+
+      const dWrap = document.getElementById('diagramPreviewWrap');
+      if (q.diagram) {
+        dWrap.classList.remove('hidden');
+        document.getElementById('diagramPreviewImg').src = q.diagram;
+      } else {
+        dWrap.classList.add('hidden');
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ---------- 7. MATH KEYBOARD MODAL ----------
+    function openMathModal(targetId) {
+      uiState.mathTargetId = targetId;
+      document.getElementById('mathLatexInput').value = '';
+      document.getElementById('mathDisplayToggle').checked = false;
+      renderMathModal();
+      document.getElementById('mathModal').classList.remove('hidden');
+      document.getElementById('mathLatexInput').focus();
+    }
+
+    function renderMathModal() {
+      const cats = Object.keys(MATH_PAD);
+      const tabWrap = document.getElementById('mathCatTabs');
+      tabWrap.innerHTML = cats.map(c => {
+        const active = uiState.mathCat === c;
+        return `<button data-cat="${c}" class="math-cat-btn px-2.5 py-1 rounded-lg text-xs shrink-0 ${active ? 'bg-emerald-800 text-white font-semibold' : 'text-slate-600 hover:bg-slate-100'}">${c}</button>`;
+      }).join('');
+      tabWrap.querySelectorAll('.math-cat-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          uiState.mathCat = b.dataset.cat;
+          renderMathModal();
+        });
+      });
+
+      const grid = document.getElementById('mathPadGrid');
+      const btns = MATH_PAD[uiState.mathCat] || [];
+      grid.innerHTML = btns.map(item => `
+        <button data-tex="${item.tex.replace(/"/g, '&quot;')}" class="math-sym-btn py-2 px-1.5 rounded-xl bg-white border border-slate-200 hover:border-emerald-700 hover:bg-emerald-50/40 text-xs font-medium text-slate-800 truncate">
+          ${item.label}
+        </button>
+      `).join('');
+
+      grid.querySelectorAll('.math-sym-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const inp = document.getElementById('mathLatexInput');
+          const start = inp.selectionStart || inp.value.length;
+          const end = inp.selectionEnd || inp.value.length;
+          const tex = b.dataset.tex;
+          inp.value = inp.value.slice(0, start) + tex + inp.value.slice(end);
+          inp.focus();
+          const cursorOffset = tex.indexOf('{}');
+          const newPos = cursorOffset >= 0 ? start + cursorOffset + 1 : start + tex.length;
+          inp.setSelectionRange(newPos, newPos);
+          updateMathLivePreview();
+        });
+      });
+      updateMathLivePreview();
+    }
+
+    function updateMathLivePreview() {
+      const val = document.getElementById('mathLatexInput').value.trim();
+      const el = document.getElementById('mathLivePreview');
+      if (!val) {
+        el.innerHTML = '<span class="text-xs text-slate-400">기호를 누르면 수식이 미리보기됩니다.</span>';
+        return;
+      }
+      if (typeof katex !== 'undefined') {
+        try { katex.render(val, el, { displayMode: document.getElementById('mathDisplayToggle').checked, throwOnError: false }); }
+        catch (e) { el.textContent = val; }
+      } else { el.textContent = val; }
+    }
+
+    // ---------- 8. SETTINGS MODAL ----------
+    function openSettingsModal() {
+      const ex = getActiveExam();
+      if (!ex) return;
+      const isMock = ex.mode === 'mock';
+
+      const njeBtn = document.getElementById('setModeNjeBtn');
+      const mockBtn = document.getElementById('setModeMockBtn');
+      njeBtn.className = `p-3 rounded-2xl border-2 text-left transition-all ${!isMock ? 'border-emerald-700 bg-emerald-50/60 text-emerald-950' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}`;
+      mockBtn.className = `p-3 rounded-2xl border-2 text-left transition-all ${isMock ? 'border-slate-900 bg-slate-100 text-slate-900' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}`;
+
+      document.getElementById('njeOptionsBox').classList.toggle('hidden', isMock);
+      document.getElementById('mockOptionsBox').classList.toggle('hidden', !isMock);
+
+      // QPP buttons for N제
+      document.querySelectorAll('.qpp-btn').forEach(b => {
+        const active = Number(b.dataset.qpp) === (ex.questionsPerPage || 2);
+        b.className = `qpp-btn py-2 rounded-xl border-2 text-xs font-semibold ${active ? 'border-emerald-700 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-white text-slate-600'}`;
+      });
+
+      // N제 themes
+      const list = document.getElementById('njeThemeList');
+      list.innerHTML = NJE_THEMES.map(t => {
+        const active = ex.themeId === t.id;
+        return `
+          <button data-theme-id="${t.id}" class="theme-opt-btn w-full text-left p-2.5 rounded-xl border transition-all flex items-center gap-2.5 ${active ? 'border-emerald-700 bg-white' : 'border-slate-200 bg-white/60'}">
+            <span class="w-4 h-4 rounded-full shrink-0" style="background:${t.accent}"></span>
+            <span class="text-xs font-bold text-slate-900 flex-1">${t.name}</span>
+            ${active ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-800 text-white">선택</span>' : ''}
+          </button>`;
+      }).join('');
+      list.querySelectorAll('.theme-opt-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          ex.themeId = b.dataset.themeId;
+          saveState();
+          openSettingsModal();
+          showToast('N제 테마를 변경했습니다.');
+        });
+      });
+
+      document.getElementById('mockLayoutSelect').value = ex.mockLayout || 'kice2028';
+      document.getElementById('headerTextInput').value = ex.headerText || '';
+      document.getElementById('periodTextInput').value = ex.periodText || '제 2 교시';
+      document.getElementById('subjectTextInput').value = ex.subjectText || '수학 영역';
+      document.getElementById('footerTextInput').value = ex.footerText || '';
+
+      const curFont = ex.fontStyle || (ex.mode === 'mock' ? 'kice' : 'gothic');
+      const fontTab = document.getElementById('stabFont');
+      fontTab.innerHTML = FONT_PRESETS.map(f => {
+        const active = curFont === f.id;
+        return `
+          <button data-font-id="${f.id}" class="font-opt-btn w-full text-left p-3 rounded-2xl border-2 transition-all ${active ? 'border-emerald-700 bg-emerald-50/50' : 'border-slate-200 hover:bg-slate-50'}">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">${f.name}</span>
+              ${active ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-800 text-white font-semibold">사용 중</span>' : ''}
+            </div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${f.desc}</div>
+            <div class="${f.cls} text-sm text-slate-800 mt-2 pt-1.5 border-t border-slate-200/70">${f.sample} f(x)</div>
+          </button>`;
+      }).join('');
+      fontTab.querySelectorAll('.font-opt-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          ex.fontStyle = b.dataset.fontId;
+          saveState();
+          openSettingsModal();
+          renderEditor();
+          showToast('글꼴을 변경했습니다.');
+        });
+      });
+      document.getElementById('examJsonTextarea').value = JSON.stringify(ex, null, 2);
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    // ---------- 9. PREVIEW & PDF RENDERER (N제 vs 2028 모의고사) ----------
+    function openPreviewModal() {
+      renderPrintArea();
+      document.getElementById('previewModal').classList.remove('hidden');
+    }
+
+    function chunkArray(arr, size) {
+      const out = [];
+      for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+      return out;
+    }
+function attachPoints(text, pts) {
+  const tag = ' [' + pts + '점]';
+  const src = (text || '').trim();
+  const boxes = [...src.matchAll(/\[박스\][\s\S]*?\[\/박스\]/g)];
+  if (!boxes.length) return src + tag;
+  const first = boxes[0];
+  const last = boxes[boxes.length - 1];
+  const lastEnd = last.index + last[0].length;
+  const before = src.slice(0, first.index).trim();
+  const after = src.slice(lastEnd).trim();
+  if (after) return src.slice(0, lastEnd) + '\n' + after + tag;
+  if (/(\?|시오\.?)$/.test(before)) return before + tag + '\n' + src.slice(first.index);
+  return src + tag;
+}
+  async function paginateSolutions(area) {
+  const src = area.querySelector('#solSource');
+  if (!src || src.dataset.paged) return;
+  src.dataset.paged = '1';
+  const accent = src.dataset.accent;
+  const title = src.dataset.title;
+  const quick = src.querySelector('.sol-quick');
+  const items = [...src.querySelectorAll('.sol-item')];
+  await Promise.all([...src.querySelectorAll('img')].map(im => im.decode ? im.decode().catch(() => {}) : null));
+
+  const PAGE_H = 297 * 96 / 25.4;
+  const PAD = 40;
+  const SOL_FIRST_MT = 24; // CSS 의 .sol-item.sol-first margin-top 과 같아야 함
+  const makePage = (first) => {
+    const pg = document.createElement('div');
+    pg.className = 'print-page bg-white shadow-md text-slate-900';
+    pg.style.cssText = `width:210mm;min-height:297mm;padding:${PAD}px;box-sizing:border-box;`;
+    pg.innerHTML = `
+      <div class="sol-top" style="display:flow-root">
+        <div class="border-b-2 pb-2 mb-5" style="border-color:${accent}">
+          <h3 class="text-lg font-bold" style="color:${accent}">${title}</h3>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;column-gap:32px;align-items:start">
+        <div class="sol-col" style="display:flex;flex-direction:column;gap:0;min-width:0"></div>
+        <div class="sol-col" style="display:flex;flex-direction:column;gap:0;min-width:0"></div>
+      </div>`;
+    if (first && quick) pg.querySelector('.sol-top').appendChild(quick);
+    area.insertBefore(pg, src);
+    pg.cap = PAGE_H - PAD * 2 - pg.querySelector('.sol-top').offsetHeight - 8;
+    pg.cols = pg.querySelectorAll('.sol-col');
+    return pg;
+  };
+
+  // 높이는 한 번만 읽는다 (실제 열과 같은 flex column 조건, 폭 341px)
+  const prevDisplay = src.style.display;
+  const prevDirection = src.style.flexDirection;
+  src.style.display = 'flex';
+  src.style.flexDirection = 'column';
+  const heights = items.map(it => it.getBoundingClientRect().height);
+  src.style.display = prevDisplay;
+  src.style.flexDirection = prevDirection;
+
+  // 이후에는 레이아웃을 읽지 않고 계산만으로 나눈다
+  let pg = makePage(true);
+  let c = 0, used = 0, count = 0;
+  items.forEach((it, i) => {
+    let add = heights[i] + (count && it.classList.contains('sol-first') ? SOL_FIRST_MT : 0);
+    if (count && used + add > pg.cap) {
+      if (c === 0) c = 1; else { pg = makePage(false); c = 0; }
+      used = 0; count = 0; add = heights[i];
+    }
+    pg.cols[c].appendChild(it);
+    used += add; count++;
+  });
+  src.remove();
+}
+
+
+  const TEX_BRK = new Set(['times','cdot','pm','mp','div','le','leq','ge','geq','neq','ne','approx','equiv','to','Rightarrow','Leftrightarrow','implies','iff']);
+const TEX_REL = new Set(['le','leq','ge','geq','neq','ne','approx','equiv','to','Rightarrow','Leftrightarrow','implies','iff']);
+
+function walkTex(tex, cb) {
+  let d = 0, prev = null, i = 0;
+  const re = /[a-zA-Z]+/y;
+  const unary = () => !prev || prev.t === 'amp' || prev.t === 'row' ||
+    (prev.t === 'ch' && '+-=<>(,[{'.includes(prev.v)) ||
+    (prev.t === 'cmd' && (TEX_BRK.has(prev.v) || prev.v === 'left'));
+  while (i < tex.length) {
+    const ch = tex[i];
+    if (ch === '\\') {
+      if (tex[i + 1] === '\\') { cb({ t: 'row', i, d }); prev = { t: 'row' }; i += 2; continue; }
+      re.lastIndex = i + 1;
+      const m = re.exec(tex);
+      if (m) {
+        const v = m[0], d0 = d;
+        if (v === 'left' || v === 'begin') d++;
+        else if (v === 'right' || v === 'end') d = Math.max(0, d - 1);
+        cb({ t: 'cmd', v, i, d: d0 });
+        prev = { t: 'cmd', v };
+        i += 1 + v.length;
+        if (v === 'begin' || v === 'end') { const g = /^\s*\{[^}]*\}/.exec(tex.slice(i)); if (g) i += g[0].length; }
+        continue;
+      }
+      if (!/[,;:! ]/.test(tex[i + 1] || '')) prev = { t: 'sym' };
+      i += 2; continue;
+    }
+    if (/\s/.test(ch)) { i++; continue; }
+    if ('{(['.includes(ch)) d++;
+    else if ('})]'.includes(ch)) d = Math.max(0, d - 1);
+    if (ch === '&') { cb({ t: 'amp', i, d }); prev = { t: 'amp' }; }
+    else if ('+-=<>'.includes(ch)) { cb({ t: 'op', v: ch, i, d, un: unary() }); prev = { t: 'ch', v: ch }; }
+    else prev = { t: 'ch', v: ch };
+    i++;
+  }
+}
+
+function splitTexAtBreaks(tex) {
+  const idx = [];
+  walkTex(tex, ev => {
+    if (ev.d !== 0) return;
+    if (ev.t === 'op' && !(ev.un && (ev.v === '+' || ev.v === '-'))) idx.push(ev.i);
+    else if (ev.t === 'cmd' && TEX_BRK.has(ev.v)) idx.push(ev.i);
+  });
+  const out = []; let s = 0;
+  idx.forEach(i => { const seg = tex.slice(s, i).trim(); if (seg) { out.push(seg); s = i; } });
+  const last = tex.slice(s).trim();
+  if (last) out.push(last);
+  return out;
+}
+
+function autoWrapDisplayTex(tex, measure, maxW) {
+  const body = tex.trim();
+  const envM = body.match(/^\\begin\{aligned\}([\s\S]*)\\end\{aligned\}$/);
+  if (!envM && !/(?<!\\)&/.test(body)) return null;
+  const inner = envM ? envM[1] : body;
+
+  const rawRows = []; let s = 0;
+  walkTex(inner, ev => { if (ev.t === 'row' && ev.d === 0) { rawRows.push(inner.slice(s, ev.i)); s = ev.i + 2; } });
+  rawRows.push(inner.slice(s));
+
+  const rows = [];
+  for (const r of rawRows.filter(x => x.trim())) {
+    const amps = [];
+    walkTex(r, ev => { if (ev.t === 'amp' && ev.d === 0) amps.push(ev.i); });
+    if (amps.length > 1) return null;
+    let left = '', right = r.trim();
+    if (amps.length === 1) { left = r.slice(0, amps[0]).trim(); right = r.slice(amps[0] + 1).trim(); }
+    else if (!envM) {
+      let rel = -1;
+      walkTex(r, ev => {
+        if (rel < 0 && ev.d === 0 && r.slice(0, ev.i).trim() &&
+          ((ev.t === 'op' && '=<>'.includes(ev.v)) || (ev.t === 'cmd' && TEX_REL.has(ev.v)))) rel = ev.i;
+      });
+      if (rel > 0) { left = r.slice(0, rel).trim(); right = r.slice(rel).trim(); }
+    }
+    rows.push({ orig: r.trim(), left, right });
+  }
+
+  const leftW = Math.max(0, ...rows.map(r => (r.left ? measure(r.left) : 0)));
+  const avail = maxW - leftW - 8;
+  if (avail < 90) return null;
+
+  let changed = false;
+  const out = rows.map(r => {
+    if (measure(r.right) <= avail) return r.orig;
+    const pieces = splitTexAtBreaks(r.right);
+    if (pieces.length < 2) return r.orig;
+    const lines = []; let cur = '';
+    pieces.forEach(p => {
+      if (!cur) cur = p;
+      else if (measure(cur + ' ' + p) <= avail) cur += ' ' + p;
+      else { lines.push(cur); cur = p; }
+    });
+    if (cur) lines.push(cur);
+    if (lines.length < 2) return r.orig;
+    changed = true;
+    return lines.map((ln, k) => (k === 0 ? r.left : '') + ' & ' + ln).join(' \\\\ ');
+  });
+  return changed ? '\\begin{aligned} ' + out.join(' \\\\ ') + ' \\end{aligned}' : null;
+}
+
+function fitMathOverflow(area) {
+  if (typeof katex === 'undefined') return;
+  const overW = (k) => Math.max(k.getBoundingClientRect().width, k.scrollWidth || 0);
+
+  // 1) 읽기만: 컨테이너 폭·글꼴, 넘치는 디스플레이 수식 수집
+  const jobs = [];
+  area.querySelectorAll('.p-math:not(.choice-math)').forEach(container => {
+    const maxW = container.clientWidth;
+    if (!maxW) return;
+    const cs = getComputedStyle(container);
+    const job = { container, maxW, fontSize: cs.fontSize, fontFamily: cs.fontFamily, wraps: [] };
+    container.querySelectorAll('.mwrap[data-display="1"]').forEach(w => {
+      const k = w.querySelector('.katex-display > .katex');
+      if (k && overW(k) > maxW + 1) job.wraps.push(w);
+    });
+    jobs.push(job);
+  });
+
+  // 2) 쓰기: 넘치는 디스플레이 수식만 연산자 앞에서 줄바꿈
+  const wrapJobs = jobs.filter(j => j.wraps.length);
+  if (wrapJobs.length) {
+    const probe = document.createElement('span');
+    probe.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;white-space:nowrap;';
+    document.body.appendChild(probe);
+    const memo = new Map();
+    wrapJobs.forEach(j => {
+      probe.style.fontSize = j.fontSize;
+      probe.style.fontFamily = j.fontFamily;
+      const fontKey = j.fontSize + '|' + j.fontFamily + '|';
+      const measure = (tex) => {
+        const key = fontKey + tex;
+        let w = memo.get(key);
+        if (w === undefined) {
+          try {
+            probe.innerHTML = katex.renderToString('\\displaystyle ' + tex, { throwOnError: false });
+            w = probe.firstElementChild.getBoundingClientRect().width;
+          } catch (e) { w = 1e9; }
+          memo.set(key, w);
+        }
+        return w;
+      };
+      j.wraps.forEach(w => {
+        const wrapped = autoWrapDisplayTex(decodeURIComponent(w.dataset.tex), measure, j.maxW - 2);
+        if (wrapped) w.innerHTML = katex.renderToString(wrapped, { displayMode: true, throwOnError: false });
+      });
+    });
+    probe.remove();
+  }
+
+  // 3) 읽기만: 그래도 넘치는 수식 폭을 한꺼번에 측정
+  const els = [];
+  jobs.forEach(j => j.container.querySelectorAll('.katex').forEach(k => els.push({ k, maxW: j.maxW })));
+  els.forEach(e => { if (e.k.style.fontSize) e.k.style.fontSize = ''; });
+  const widths = els.map(e => overW(e.k));
+
+  // 4) 쓰기: 넘치는 것만 한꺼번에 축소
+  els.forEach((e, i) => {
+    if (widths[i] > e.maxW + 1) e.k.style.fontSize = (Math.max(0.5, (e.maxW - 2) / widths[i]) * 100).toFixed(1) + '%';
+  });
+}
+
+  function mathOpen(s) {
+  let st = 0, m;
+  const re = /\$\$|\$/g;
+  while ((m = re.exec(s))) {
+    if (m[0] === '$$') { if (st === 0) st = 2; else if (st === 2) st = 0; }
+    else { if (st === 0) st = 1; else if (st === 1) st = 0; }
+  }
+  return st !== 0;
+}
+
+function splitSolLines(text) {
+  const out = [];
+  let acc = null;
+  (text || '').split('\n').forEach(ln => {
+    acc = acc === null ? ln : acc + '\n' + ln;
+    const boxOpen = (acc.match(/\[박스\]/g) || []).length > (acc.match(/\[\/박스\]/g) || []).length;
+    if (!mathOpen(acc) && !boxOpen) { out.push(acc); acc = null; }
+  });
+  if (acc !== null) out.push(acc);
+  while (out.length && !out[0].trim()) out.shift();
+  while (out.length && !out[out.length - 1].trim()) out.pop();
+  return out.length ? out : [''];
+}
+    function renderPrintArea() {
+      const ex = getActiveExam();
+      if (!ex) return;
+      const incProb = document.getElementById('optIncludeProblems').checked;
+      const incSol = document.getElementById('optIncludeSolutions').checked;
+      const incQuick = document.getElementById('optQuickAnswers').checked;
+      const area = document.getElementById('printArea');
+      const symbols = ['①', '②', '③', '④', '⑤'];
+      const isMock = ex.mode === 'mock';
+      const theme = NJE_THEMES.find(t => t.id === ex.themeId) || NJE_THEMES[0];
+
+      let html = '';
+
+      if (incProb) {
+        if (isMock) {
+          // ===== 2028학년도 평가원 예시문항 모의고사 양식 (쪽당 2~4문항 가변 배치) =====
+          const KICE_2028_PAGES = [
+            { left: 2, right: 2 }, // P1: 1~4 (4문항)
+            { left: 2, right: 1 }, // P2: 5~7 (3문항)
+            { left: 2, right: 1 }, // P3: 8~10 (3문항)
+            { left: 1, right: 1 }, // P4: 11~12 (2문항)
+            { left: 1, right: 1 }, // P5: 13~14 (2문항)
+            { left: 1, right: 1 }, // P6: 15~16 (2문항)
+            { left: 1, right: 1 }, // P7: 17~18 (2문항)
+            { left: 1, right: 1 }, // P8: 19~20 (2문항)
+            { left: 1, right: 2 }, // P9: 21, 22~23 (3문항)
+            { left: 2, right: 1 }, // P10: 24~25, 26 (3문항)
+            { left: 1, right: 1 }, // P11: 27~28 (2문항)
+            { left: 1, right: 1 }  // P12: 29~30 (2문항)
+          ];
+
+          const allItems = ex.questions.map((q, idx) => ({ q, num: idx + 1 }));
+          const layoutMode = ex.mockLayout || 'kice2028';
+          const builtPages = [];
+
+          if (layoutMode === 'kice2028') {
+            let cursor = 0;
+            let pSpecIdx = 0;
+            while (cursor < allItems.length) {
+              const spec = KICE_2028_PAGES[pSpecIdx] || { left: 1, right: 1 };
+              const leftCol = allItems.slice(cursor, cursor + spec.left);
+              cursor += spec.left;
+              const rightCol = allItems.slice(cursor, cursor + spec.right);
+              cursor += spec.right;
+              builtPages.push({ leftCol, rightCol });
+              pSpecIdx++;
+            }
+          } else {
+            // Auto + manual break pagination (2~4 questions per page based on height/boxes/images/4pt)
+            const isTall = (q) => !!(q.boxText && q.boxText.trim()) || !!q.stemImage || (q.points >= 4 && (q.stem || '').length > 90);
+            let curPage = { leftCol: [], rightCol: [] };
+            let targetCol = 'leftCol';
+
+            const pushNewPage = () => {
+              if (curPage.leftCol.length || curPage.rightCol.length) builtPages.push(curPage);
+              curPage = { leftCol: [], rightCol: [] };
+              targetCol = 'leftCol';
+            };
+
+            allItems.forEach((item, idx) => {
+              const brk = item.q.pageBreak || 'auto';
+              if (idx > 0) {
+                if (brk === 'page') {
+                  pushNewPage();
+                } else if (brk === 'col') {
+                  if (targetCol === 'leftCol') targetCol = 'rightCol';
+                  else pushNewPage();
+                } else {
+                  const colArr = curPage[targetCol];
+                  const colHasTall = colArr.some(x => isTall(x.q));
+                  if (colArr.length >= 2 || (colArr.length >= 1 && (colHasTall || isTall(item.q)))) {
+                    if (targetCol === 'leftCol') targetCol = 'rightCol';
+                    else pushNewPage();
+                  }
+                }
+              }
+              curPage[targetCol].push(item);
+            });
+            if (curPage.leftCol.length || curPage.rightCol.length) builtPages.push(curPage);
+          }
+
+          if (builtPages.length === 0) builtPages.push({ leftCol: [], rightCol: [] });
+          const totalPages = builtPages.length;
+          let firstSaShown = false;
+
+          builtPages.forEach(({ leftCol, rightCol }, pIdx) => {
+            const pageNum = pIdx + 1;
+            const isFirst = pageNum === 1;
+            const isLast = pageNum === totalPages;
+            const isOdd = pageNum % 2 === 1;
+
+            const renderMockQuestion = (item) => {
+              const { q, num } = item;
+              let sectionBadge = '';
+              if (isFirst && num === 1 && q.type === 'mc') {
+                sectionBadge = `<div class="mb-4"><span class="inline-block border-[1.4px] border-black px-3.5 py-0.5 text-[12.5px] font-bold tracking-wide">5지선다형</span></div>`;
+              } else if (!firstSaShown && q.type === 'sa') {
+                firstSaShown = true;
+                sectionBadge = `<div class="mb-4"><span class="inline-block border-[1.4px] border-black px-3.5 py-0.5 text-[12.5px] font-bold tracking-wide">단답형</span></div>`;
+              }
+              return `
+                <div class="flex-1 flex flex-col justify-start pb-4 break-inside-avoid">
+                  ${sectionBadge}
+                  <div class="text-[13.5px] leading-[1.75] text-black">
+                    <span class="font-bold mr-1 font-sans">${num}.</span>
+                    <span class="p-math" data-raw="${encodeURIComponent(q.stemAfter && q.stemAfter.trim() ? q.stem : attachPoints(q.stem, q.points))}"></span>
+                  </div>
+                  ${q.boxText && q.boxText.trim() ? `
+                    <div class="border border-black px-3 py-2.5 mt-3 text-[12.5px] leading-[1.7] text-black p-math box-math" data-raw="${encodeURIComponent(q.boxText)}"></div>
+                  ` : ''}
+                  ${q.stemAfter && q.stemAfter.trim() ? `
+                    <div class="mt-2.5 text-[13.5px] leading-[1.75] text-black p-math" data-raw="${encodeURIComponent(q.stemAfter + ' [' + q.points + '점]')}"></div>
+                  ` : ''}
+                  ${q.stemImage ? `
+                    <div class="mt-3 flex justify-center">
+                      <img src="${q.stemImage}" class="max-h-48 object-contain" alt="문제 그림" />
+                    </div>
+                  ` : ''}
+                  ${q.type === 'mc' ? `
+                    <div class="choices-grid grid grid-cols-5 gap-1 mt-3.5 text-[13px] text-black">
+                      ${q.choices.map((c, ci) => `<div class="flex items-baseline gap-1"><span>${symbols[ci]}</span><span class="p-math choice-math" data-raw="${encodeURIComponent(c)}"></span></div>`).join('')}
+                    </div>` : ''}
+                </div>`;
+            };
+
+            const padCol = (colItems) => {
+              let out = colItems.map(renderMockQuestion).join('');
+              if (colItems.length === 1) {
+                out += `<div class="flex-1"></div>`;
+              }
+              return out;
+            };
+
+            html += `
+              <div class="print-page ${getExamFontClass(ex)} bg-white shadow-md px-12 py-10 text-black flex flex-col justify-between min-h-[297mm] w-[210mm]">
+                <div class="flex-1 flex flex-col">
+                  ${isFirst ? `
+                    <div class="border-b-[1.5px] border-black pb-2.5 mb-4">
+                      <div class="flex items-center justify-between">
+                        <div class="w-24"></div>
+                        <div class="text-center text-[15px] font-bold tracking-tight font-kice-gothic">${ex.title || ex.headerText || '모의고사 문제지'}</div>
+                        <div class="w-24 text-right text-[28px] font-bold leading-none font-kice-gothic">${pageNum}</div>
+                      </div>
+                      <div class="flex items-center justify-between mt-1.5">
+                        <div class="w-24">
+                          <span class="inline-block border-[1.2px] border-black rounded-full px-3.5 py-0.5 text-[13px] font-bold font-kice">${ex.periodText || '제 2 교시'}</span>
+                        </div>
+                        <div class="text-[30px] font-extrabold tracking-[0.08em] leading-tight font-kice-gothic">${ex.subjectText || '수학 영역'}</div>
+                        <div class="w-24"></div>
+                      </div>
+                    </div>
+                  ` : `
+                    <div class="border-b-[1.5px] border-black pb-1.5 mb-5 flex items-baseline justify-between font-kice-gothic">
+                      <div class="text-[24px] font-bold w-16 leading-none">${!isOdd ? pageNum : ''}</div>
+                      <div class="text-[22px] font-extrabold tracking-[0.08em]">${ex.subjectText || '수학 영역'}</div>
+                      <div class="text-[24px] font-bold w-16 text-right leading-none">${isOdd ? pageNum : ''}</div>
+                    </div>
+                  `}
+
+                  <div class="grid grid-cols-2 gap-10 relative flex-1 min-h-[225mm]">
+                    <div class="absolute left-1/2 top-0 bottom-0 w-px bg-black"></div>
+                    <div class="pr-2 flex flex-col h-full min-w-0">
+                      ${padCol(leftCol)}
+                    </div>
+                    <div class="pl-2 flex flex-col h-full justify-between min-w-0">
+                      <div class="flex-1 flex flex-col">
+                        ${padCol(rightCol)}
+                      </div>
+                      ${isLast ? `
+                        <div class="border border-black px-3 py-2 text-[11px] leading-snug mt-4">
+                          <div class="font-bold">* 확인 사항</div>
+                          <div class="mt-0.5">◦ 답안지의 해당란에 필요한 내용을 정확히 기입(표기)했는지 확인하시오.</div>
+                        </div>
+                      ` : ''}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-6 pt-2 flex items-center justify-between text-[10px]">
+                  <div class="w-1/3"></div>
+                  <div class="kice-page-box font-sans"><span class="cur">${pageNum}</span><span class="tot">${totalPages}</span></div>
+                  <div class="w-1/3 text-right text-[10px] text-[#2b5b9e] font-sans">${ex.footerText || ''}</div>
+                </div>
+              </div>`;
+          });
+        } else {
+          // ===== N제 버전 (1페이지당 1문항 또는 2문항 설정) =====
+          const qpp = Number(ex.questionsPerPage) === 1 ? 1 : 2;
+          const pages = chunkArray(ex.questions.map((q, idx) => ({ q, num: idx + 1 })), qpp);
+          pages.forEach((pageItems, pIdx) => {
+            html += `
+              <div class="print-page ${getExamFontClass(ex)} bg-white shadow-md p-7 sm:p-10 text-slate-900 flex flex-col justify-between min-h-[265mm]">
+                <div>
+                  ${ex.headerText && ex.headerText.trim() ? `
+                    <div class="border-b pb-2 mb-6 text-xs font-semibold" style="border-color:${theme.accent};color:${theme.accent}">${ex.headerText}</div>
+                  ` : '<div class="mb-2"></div>'}
+                  <div class="${qpp === 1 ? 'space-y-8' : 'space-y-12'}">
+                    ${pageItems.map(({ q, num }) => `
+                      <div class="break-inside-avoid ${qpp === 1 ? 'min-h-[190mm]' : 'min-h-[92mm]'} flex flex-col justify-between border-b border-dashed border-slate-200 pb-6">
+                        <div class="space-y-3">
+                          <div class="flex items-center gap-2">
+                            <span class="font-bold text-lg" style="color:${theme.accent}">${String(num).padStart(2, '0')}.</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded font-semibold" style="background:${theme.badgeBg};color:${theme.badgeText}">${q.points}점</span>
+                            ${q.source ? `<span class="text-xs text-slate-400">${q.source}</span>` : ''}
+                          </div>
+                          <div class="p-math text-[15px] leading-relaxed" data-raw="${encodeURIComponent(q.stem)}"></div>
+                          ${q.boxText && q.boxText.trim() ? `
+                            <div class="border border-slate-800 px-3.5 py-2.5 text-sm leading-relaxed bg-white p-math box-math" data-raw="${encodeURIComponent(q.boxText)}"></div>
+                          ` : ''}
+                          ${q.stemAfter && q.stemAfter.trim() ? `
+                            <div class="p-math text-[15px] leading-relaxed" data-raw="${encodeURIComponent(q.stemAfter)}"></div>
+                          ` : ''}
+                          ${q.stemImage ? `
+                            <div class="pt-1 flex justify-center">
+                              <img src="${q.stemImage}" class="max-h-56 object-contain rounded" alt="문제 그림" />
+                            </div>
+                          ` : ''}
+                          ${q.type === 'mc' ? `
+                            <div class="choices-grid grid grid-cols-5 gap-2 pt-2 text-sm">
+                              ${q.choices.map((c, ci) => `<div class="flex items-baseline gap-1"><span>${symbols[ci]}</span><span class="p-math" data-raw="${encodeURIComponent(c)}"></span></div>`).join('')}
+                            </div>` : ''}
+                        </div>
+                        <div class="text-[10px] text-slate-300 pt-4">MEMO</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+                <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+                  <div class="text-[11px] text-slate-400">${ex.footerText || ''}</div>
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-slate-400/80 text-[11px]">${ex.title}</span>
+                    <span class="font-bold text-slate-700">${pIdx + 1}</span>
+                  </div>
+                </div>
+              </div>`;
+          });
+        }
+      }
+
+            if (incSol) {
+        const accent = isMock ? '#111827' : theme.accent;
+        const bgSoft = isMock ? '#f8fafc' : theme.bgSoft;
+        html += `
+          <div id="solSource" data-accent="${accent}" data-title="${(ex.title || '').replace(/"/g, '&quot;')} · 해설지" style="position:absolute;left:-10000px;top:0;width:341px;visibility:hidden">
+            <div class="sol-quick">
+              ${incQuick ? `
+                <div class="mb-6 p-3 rounded-xl border border-slate-200" style="background:${bgSoft}">
+                  <div class="text-xs font-bold mb-2" style="color:${accent}">빠른 정답</div>
+                  <div class="flex flex-wrap gap-2">
+                    ${ex.questions.map((q, i) => {
+                      const ansDisp = q.type === 'mc' ? (symbols[Number(q.answer) - 1] || q.answer) : q.answer;
+                      return `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold">${i + 1}번 ${ansDisp}</span>`;
+                    }).join('')}
+                  </div>
+                </div>` : ''}
+            </div>
+                            ${ex.questions.map((q, i) => splitSolLines(q.solution).map((ln, k) => `
+              <div class="sol-item min-w-0 ${k === 0 ? 'sol-first' : ''}">
+                ${k === 0 ? `
+                  <div class="font-bold text-sm mb-1.5" style="color:${accent}">${i + 1}번 해설</div>
+                  ${q.diagram ? `<img src="${q.diagram}" class="max-h-40 rounded border border-slate-200 my-1" alt="해설 그래프" />` : ''}
+                ` : ''}
+                ${ln.trim()
+                  ? `<div class="p-math text-xs sm:text-sm leading-relaxed text-slate-700" data-raw="${encodeURIComponent(ln)}"></div>`
+                  : `<div style="height:12px"></div>`}
+              </div>
+            `).join('')).join('')}
+          </div>`;
+      }
+
+      area.innerHTML = html || '<div class="bg-white p-8 rounded-xl text-center text-sm text-slate-500">출력할 항목(문제/해설)을 선택하세요.</div>';
+      area.querySelectorAll('.p-math').forEach(el => {
+        renderMathInElementSafe(el, decodeURIComponent(el.dataset.raw));
+      });
+
+                const fitChoices = () => {
+  let grids = [...area.querySelectorAll('.choices-grid')];
+  for (const cols of [5, 3, 1]) {
+    if (!grids.length) break;
+    grids.forEach(g => { g.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`; });
+    if (cols === 1) break;
+    grids = grids.filter(g => [...g.children].some(c => c.scrollWidth > c.clientWidth + 1));
+  }
+};
+
+      const loadMathFonts = () => {
+        if (!(document.fonts && document.fonts.load)) return Promise.resolve();
+        return Promise.all(['16px KaTeX_Main', 'italic 16px KaTeX_Math', '16px KaTeX_Size1', '16px KaTeX_Size2', '16px KaTeX_AMS']
+          .map(f => document.fonts.load(f).catch(() => {}))).then(() => document.fonts.ready).catch(() => {});
+      };
+      // 폰트 로딩 → 수식 줄바꿈/축소 → 선지 배치 → 해설 쪽 나누기 순서로 실행
+      loadMathFonts().then(() => requestAnimationFrame(() => {
+        fitMathOverflow(area);
+        fitChoices();
+        paginateSolutions(area);
+      }));
+    }
+function refreshExamJson() {
+  const ex = getActiveExam();
+  const ta = document.getElementById('examJsonTextarea');
+  if (ex && ta) ta.value = JSON.stringify(ex, null, 2);
+}
+    // ---------- 10. EVENT LISTENERS & INIT ----------
+    function bindGlobalEvents() {
+      document.querySelectorAll('.dash-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.dashTab = btn.dataset.dashTab;
+          document.querySelectorAll('.dash-tab-btn').forEach(b => {
+            const act = b.dataset.dashTab === uiState.dashTab;
+            b.className = `dash-tab-btn pb-2.5 text-sm ${act ? 'font-semibold border-b-2 border-emerald-800 text-emerald-900' : 'font-medium border-b-2 border-transparent text-slate-500'}`;
+          });
+          document.getElementById('examsTabContent').classList.toggle('hidden', uiState.dashTab !== 'exams');
+          if (uiState.dashTab === 'bank') renderQuestionBank();
+          document.getElementById('bankTabContent').classList.toggle('hidden', uiState.dashTab !== 'bank');
+        });
+      });
+
+      document.getElementById('examSearchInput').addEventListener('input', (e) => {
+        uiState.searchQuery = e.target.value;
+        renderDashboard();
+      });
+      document.getElementById('bankSearchInput').addEventListener('input', (e) => {
+        uiState.bankQuery = e.target.value;
+        renderQuestionBank();
+      });
+
+      document.querySelectorAll('.mode-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.modeFilter = btn.dataset.modeFilter;
+          document.querySelectorAll('.mode-filter-btn').forEach(b => {
+            const act = b.dataset.modeFilter === uiState.modeFilter;
+            b.className = `mode-filter-btn px-3 py-1.5 rounded-full text-xs font-medium shrink-0 ${act ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'}`;
+          });
+          renderDashboard();
+        });
+      });
+
+      document.querySelectorAll('.status-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.statusFilter = btn.dataset.status;
+          document.querySelectorAll('.status-filter-btn').forEach(b => {
+            const act = b.dataset.status === uiState.statusFilter;
+            b.className = `status-filter-btn px-3 py-1 rounded-full text-[11px] font-medium shrink-0 ${act ? 'bg-emerald-800 text-white' : 'bg-white border border-slate-200 text-slate-600'}`;
+          });
+          renderDashboard();
+        });
+      });
+
+      document.getElementById('addFolderBtn').addEventListener('click', async () => {
+        const name = await openInputDialog('새 폴더 이름');
+        if (!name) return;
+        appState.folders.push({ id: 'f-' + Date.now(), name });
+        saveState();
+        renderDashboard();
+        showToast('폴더를 추가했습니다.');
+      });
+
+      // New Exam Modal
+      const renderNewExamModalState = () => {
+        document.querySelectorAll('.new-mode-btn').forEach(b => {
+          const act = b.dataset.newMode === uiState.newExamMode;
+          b.className = `new-mode-btn p-3 rounded-2xl text-left ${act ? 'border-2 border-emerald-700 bg-emerald-50/50' : 'border border-slate-200 hover:bg-slate-50'}`;
+        });
+        document.getElementById('newNjeQppWrap').classList.toggle('hidden', uiState.newExamMode !== 'nje');
+        document.querySelectorAll('.new-qpp-btn').forEach(b => {
+          const act = Number(b.dataset.newQpp) === uiState.newExamQpp;
+          b.className = `new-qpp-btn py-2 rounded-xl text-xs font-semibold ${act ? 'border-2 border-emerald-700 bg-emerald-50/50 text-emerald-900' : 'border border-slate-200 text-slate-700'}`;
+        });
+      };
+
+      document.getElementById('newExamBtn').addEventListener('click', () => {
+        uiState.newExamMode = 'nje';
+        uiState.newExamQpp = 2;
+        document.getElementById('newExamTitleField').value = '새 수학 시험지';
+        renderNewExamModalState();
+        document.getElementById('newExamModal').classList.remove('hidden');
+      });
+      document.querySelectorAll('.new-mode-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          uiState.newExamMode = b.dataset.newMode;
+          renderNewExamModalState();
+        });
+      });
+      document.querySelectorAll('.new-qpp-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          uiState.newExamQpp = Number(b.dataset.newQpp);
+          renderNewExamModalState();
+        });
+      });
+      document.getElementById('closeNewExamModalBtn').addEventListener('click', () => document.getElementById('newExamModal').classList.add('hidden'));
+      document.getElementById('cancelNewExamBtn').addEventListener('click', () => document.getElementById('newExamModal').classList.add('hidden'));
+      document.getElementById('createNewExamConfirmBtn').addEventListener('click', () => {
+        const title = document.getElementById('newExamTitleField').value.trim() || '새 수학 시험지';
+        const isMock = uiState.newExamMode === 'mock';
+        const newId = 'ex-' + Date.now();
+        const newQId = 'q-' + Date.now();
+        appState.exams.unshift({
+          id: newId,
+          folderId: uiState.selectedFolder !== 'all' && uiState.selectedFolder !== 'none' ? uiState.selectedFolder : '',
+          mode: uiState.newExamMode,
+          questionsPerPage: isMock ? 4 : uiState.newExamQpp,
+          title,
+          status: 'draft',
+          themeId: isMock ? 'kice' : 'purple-nje',
+          headerText: isMock ? '2028학년도 대학수학능력시험 예시문항 문제지' : '',
+          periodText: '제 2 교시',
+          subjectText: '수학 영역',
+          footerText: isMock ? '이 문제지에 관한 저작권은 한국교육과정평가원에 있습니다.' : '개인 학습용 N제',
+          updatedAt: new Date().toISOString().slice(0, 10),
+          questions: isMock ? createMock30TemplateQuestions() : [{
+            id: newQId,
+            source: '',
+            points: 3,
+            type: 'mc',
+            stem: '$f(x) = x^2 + 2x$ 에 대하여 $f(3)$ 의 값은?',
+            choices: ['$10$', '$12$', '$15$', '$18$', '$21$'],
+            answer: '3',
+            solution: '$f(3) = 3^2 + 2 \\times 3 = 15$ 이다.',
+            diagram: ''
+          }]
+        });
+        document.getElementById('newExamModal').classList.add('hidden');
+        saveState();
+        openExamEditor(newId, isMock ? null : newQId);
+      });
+
+      // Editor navigation & inputs
+      document.getElementById('backToDashBtn').addEventListener('click', () => {
+        document.getElementById('editorView').classList.add('hidden');
+        document.getElementById('dashboardView').classList.remove('hidden');
+        renderDashboard();
+      });
+
+      document.getElementById('editorModeBadgeBtn').addEventListener('click', openSettingsModal);
+
+      document.querySelectorAll('.mobile-pane-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.mobilePane = btn.dataset.pane;
+          renderEditor();
+        });
+      });
+
+      document.getElementById('editorTitleInput').addEventListener('input', (e) => {
+        const ex = getActiveExam();
+        if (!ex) return;
+        ex.title = e.target.value;
+        ex.updatedAt = new Date().toISOString().slice(0, 10);
+        saveState();
+      });
+
+      document.getElementById('toggleStatusBtn').addEventListener('click', () => {
+        const ex = getActiveExam();
+        if (!ex) return;
+        const order = ['draft', 'done', 'shared'];
+        ex.status = order[(order.indexOf(ex.status) + 1) % order.length];
+        saveState();
+        renderEditor();
+      });
+
+      const addQuestionFn = () => {
+        const ex = getActiveExam();
+        if (!ex) return;
+        const nq = {
+          id: 'q-' + Date.now(),
+          source: '',
+          points: 3,
+          type: 'mc',
+          stem: '',
+          choices: ['', '', '', '', ''],
+          answer: '1',
+          solution: '',
+          diagram: ''
+        };
+        ex.questions.push(nq);
+        uiState.activeQuestionId = nq.id;
+        uiState.mobilePane = 'problem';
+        saveState();
+        renderEditor();
+        showToast('새 문항을 추가했습니다.');
+      };
+      document.getElementById('addQuestionSideBtn').addEventListener('click', addQuestionFn);
+      document.getElementById('addQuestionBottomBtn').addEventListener('click', addQuestionFn);
+
+      document.getElementById('moveQUpBtn').addEventListener('click', () => {
+        const ex = getActiveExam();
+        if (!ex) return;
+        const idx = ex.questions.findIndex(q => q.id === uiState.activeQuestionId);
+        if (idx > 0) {
+          [ex.questions[idx - 1], ex.questions[idx]] = [ex.questions[idx], ex.questions[idx - 1]];
+          saveState();
+          renderEditor();
+        }
+      });
+
+      document.getElementById('moveQDownBtn').addEventListener('click', () => {
+        const ex = getActiveExam();
+        if (!ex) return;
+        const idx = ex.questions.findIndex(q => q.id === uiState.activeQuestionId);
+        if (idx >= 0 && idx < ex.questions.length - 1) {
+          [ex.questions[idx + 1], ex.questions[idx]] = [ex.questions[idx], ex.questions[idx + 1]];
+          saveState();
+          renderEditor();
+        }
+      });
+
+      document.getElementById('deleteQBtn').addEventListener('click', () => {
+        const ex = getActiveExam();
+        if (!ex || ex.questions.length <= 1) {
+          showToast('최소 1개 문항은 남아 있어야 합니다.');
+          return;
+        }
+        ex.questions = ex.questions.filter(q => q.id !== uiState.activeQuestionId);
+        uiState.activeQuestionId = ex.questions[0].id;
+        saveState();
+        renderEditor();
+        showToast('문항을 삭제했습니다.');
+      });
+
+      document.getElementById('qPointsSelect').addEventListener('change', (e) => {
+        const q = getActiveQuestion();
+        if (q) { q.points = Number(e.target.value); saveState(); renderEditor(); }
+      });
+      document.getElementById('qTypeSelect').addEventListener('change', (e) => {
+        const q = getActiveQuestion();
+        if (q) { q.type = e.target.value; saveState(); renderEditor(); }
+      });
+      document.getElementById('qSourceInput').addEventListener('input', (e) => {
+        const q = getActiveQuestion();
+        if (q) { q.source = e.target.value; saveState(); }
+      });
+      document.getElementById('qSaAnswerInput').addEventListener('input', (e) => {
+        const q = getActiveQuestion();
+        if (q) { q.answer = e.target.value; saveState(); }
+      });
+
+      document.getElementById('qStemInput').addEventListener('input', (e) => {
+        const q = getActiveQuestion();
+        if (!q) return;
+        q.stem = e.target.value;
+        renderMathInElementSafe(document.getElementById('qStemPreview'), q.stem);
+        saveState();
+      });
+
+      document.getElementById('toggleBoxBtn').addEventListener('click', () => {
+        const q = getActiveQuestion();
+        if (!q) return;
+        q._showBox = !q._showBox;
+        document.getElementById('qBoxEditorWrap').classList.toggle('hidden', !q._showBox && !(q.boxText && q.boxText.trim()));
+        if (q._showBox) document.getElementById('qBoxInput').focus();
+      });
+
+      document.getElementById('qBoxInput').addEventListener('input', (e) => {
+        const q = getActiveQuestion();
+        if (!q) return;
+        q.boxText = e.target.value;
+        const boxPrev = document.getElementById('qBoxPreview');
+        if (q.boxText.trim()) {
+          boxPrev.classList.remove('hidden');
+          renderMathInElementSafe(boxPrev, q.boxText);
+        } else {
+          boxPrev.classList.add('hidden');
+        }
+        saveState();
+      });
+
+      document.getElementById('qStemAfterInput').addEventListener('input', (e) => {
+        const q = getActiveQuestion();
+        if (!q) return;
+        q.stemAfter = e.target.value;
+        const afterPrev = document.getElementById('qStemAfterPreview');
+        if (q.stemAfter.trim()) {
+          afterPrev.classList.remove('hidden');
+          renderMathInElementSafe(afterPrev, q.stemAfter);
+        } else {
+          afterPrev.classList.add('hidden');
+        }
+        saveState();
+      });
+
+      document.getElementById('clearBoxBtn').addEventListener('click', () => {
+        const q = getActiveQuestion();
+        if (!q) return;
+        q.boxText = '';
+        q.stemAfter = '';
+        q._showBox = false;
+        saveState();
+        renderEditor();
+        showToast('조건 박스를 제거했습니다.');
+      });
+
+      document.getElementById('qStemImageUpload').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        const q = getActiveQuestion();
+        if (!file || !q) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          q.stemImage = reader.result;
+          saveState();
+          renderEditor();
+          showToast('문제 이미지를 추가했습니다.');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('removeStemImageBtn').addEventListener('click', () => {
+        const q = getActiveQuestion();
+        if (q) { q.stemImage = ''; saveState(); renderEditor(); }
+      });
+
+      document.getElementById('qSolutionInput').addEventListener('input', (e) => {
+        const q = getActiveQuestion();
+        if (!q) return;
+        q.solution = e.target.value;
+        renderMathInElementSafe(document.getElementById('qSolutionPreview'), q.solution);
+        saveState();
+      });
+
+      document.getElementById('qDiagramUpload').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        const q = getActiveQuestion();
+        if (!file || !q) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          q.diagram = reader.result;
+          saveState();
+          renderEditor();
+          showToast('그래프 이미지를 추가했습니다.');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('removeDiagramBtn').addEventListener('click', () => {
+        const q = getActiveQuestion();
+        if (q) { q.diagram = ''; saveState(); renderEditor(); }
+      });
+
+      // Math Modal
+      document.querySelectorAll('.open-math-btn').forEach(btn => {
+        btn.addEventListener('click', () => openMathModal(btn.dataset.target));
+      });
+      document.getElementById('mathLatexInput').addEventListener('input', updateMathLivePreview);
+      document.getElementById('mathDisplayToggle').addEventListener('change', updateMathLivePreview);
+      document.getElementById('clearMathBtn').addEventListener('click', () => {
+        document.getElementById('mathLatexInput').value = '';
+        updateMathLivePreview();
+      });
+      document.getElementById('closeMathModalBtn').addEventListener('click', () => document.getElementById('mathModal').classList.add('hidden'));
+      document.getElementById('cancelMathBtn').addEventListener('click', () => document.getElementById('mathModal').classList.add('hidden'));
+
+      document.getElementById('insertMathBtn').addEventListener('click', () => {
+        const raw = document.getElementById('mathLatexInput').value.trim();
+        const target = document.getElementById(uiState.mathTargetId);
+        if (!raw || !target) {
+          document.getElementById('mathModal').classList.add('hidden');
+          return;
+        }
+        const disp = document.getElementById('mathDisplayToggle').checked;
+        const wrapped = disp ? `$$${raw}$$` : `$${raw}$`;
+        const start = target.selectionStart || target.value.length;
+        const end = target.selectionEnd || target.value.length;
+        target.value = target.value.slice(0, start) + wrapped + target.value.slice(end);
+        target.dispatchEvent(new Event('input'));
+        document.getElementById('mathModal').classList.add('hidden');
+        showToast('수식을 삽입했습니다.');
+      });
+
+      // Settings Modal
+      document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
+      document.querySelectorAll('.stab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.stab;
+          document.querySelectorAll('.stab-btn').forEach(b => {
+            const act = b.dataset.stab === t;
+            b.className = `stab-btn py-2.5 border-b-2 ${act ? 'border-emerald-800 text-emerald-900' : 'border-transparent text-slate-500'}`;
+          });
+          document.getElementById('stabVersion').classList.toggle('hidden', t !== 'version');
+          document.getElementById('stabFont').classList.toggle('hidden', t !== 'font');
+          document.getElementById('stabHeader').classList.toggle('hidden', t !== 'header');
+          document.getElementById('stabJson').classList.toggle('hidden', t !== 'json');
+        });
+      });
+
+      document.getElementById('setModeNjeBtn').addEventListener('click', () => {
+        const ex = getActiveExam();
+        if (!ex) return;
+        ex.mode = 'nje';
+        if (ex.questionsPerPage > 2) ex.questionsPerPage = 2;
+        if (ex.themeId === 'kice') ex.themeId = 'purple-nje';
+        saveState();
+        openSettingsModal();
+        renderEditor();
+        showToast('N제 버전으로 전환했습니다.');
+      });
+
+      document.getElementById('setModeMockBtn').addEventListener('click', () => {
+        const ex = getActiveExam();
+        if (!ex) return;
+        ex.mode = 'mock';
+        ex.questionsPerPage = 4;
+        ex.headerText = ex.headerText || '2028학년도 대학수학능력시험 예시문항 문제지';
+        ex.periodText = ex.periodText || '제 2 교시';
+        ex.subjectText = ex.subjectText || '수학 영역';
+        saveState();
+        openSettingsModal();
+        renderEditor();
+        showToast('2028 평가원 모의고사 양식으로 전환했습니다.');
+      });
+
+      document.querySelectorAll('.qpp-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const ex = getActiveExam();
+          if (!ex) return;
+          ex.questionsPerPage = Number(b.dataset.qpp);
+          saveState();
+          openSettingsModal();
+          renderEditor();
+          showToast(`1페이지당 ${ex.questionsPerPage}문항으로 설정했습니다.`);
+        });
+      });
+
+      document.getElementById('qBreakSelect').addEventListener('change', (e) => {
+        const ex = getActiveExam();
+        const q = getActiveQuestion();
+        if (!ex || !q) return;
+        q.pageBreak = e.target.value;
+        ex.mockLayout = 'auto';
+        saveState();
+        showToast('문항 단/쪽 배치를 변경했습니다.');
+      });
+
+      document.getElementById('mockLayoutSelect').addEventListener('change', (e) => {
+        const ex = getActiveExam();
+        if (!ex) return;
+        ex.mockLayout = e.target.value;
+        saveState();
+        showToast(ex.mockLayout === 'kice2028' ? '2028 예시문항 표준 배치를 적용했습니다.' : '문항 분량·수동 기준 유동 배치를 적용했습니다.');
+      });
+
+      document.getElementById('fillMock30Btn').addEventListener('click', () => {
+        const ex = getActiveExam();
+        if (!ex) return;
+        for (let i = 0; i < 30; i++) {
+          const bp = MOCK_2028_BLUEPRINT[i];
+          if (ex.questions[i]) {
+            ex.questions[i].points = bp.points;
+            ex.questions[i].type = bp.type;
+          } else {
+            ex.questions.push(createMockQuestionSlot(i, bp));
+          }
+        }
+        saveState();
+        renderEditor();
+        showToast('30문항 배점·객관식/단답형 틀을 적용했습니다.');
+      });
+
+      document.getElementById('saveHeaderSettingsBtn').addEventListener('click', () => {
+        const ex = getActiveExam();
+        if (!ex) return;
+        ex.headerText = document.getElementById('headerTextInput').value;
+        ex.periodText = document.getElementById('periodTextInput').value;
+        ex.subjectText = document.getElementById('subjectTextInput').value;
+        ex.footerText = document.getElementById('footerTextInput').value;
+        saveState();
+        showToast('헤더·문구 설정을 저장했습니다.');
+      });
+
+      document.getElementById('applyExamJsonBtn').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(document.getElementById('examJsonTextarea').value);
+          const idx = appState.exams.findIndex(e => e.id === uiState.activeExamId);
+          if (idx >= 0 && parsed.questions) {
+            appState.exams[idx] = parsed;
+            uiState.activeExamId = parsed.id;
+            uiState.activeQuestionId = parsed.questions[0]?.id || null;
+            saveState();
+            renderEditor();
+            showToast('JSON 변경사항을 즉시 반영했습니다.');
+          }
+        } catch (err) {
+          showToast('JSON 형식이 올바르지 않습니다.');
+        }
+      });
+
+      // Preview & Print Modal
+      document.getElementById('openDownloadBtn').addEventListener('click', openPreviewModal);
+      document.getElementById('closePreviewBtn').addEventListener('click', () => document.getElementById('previewModal').classList.add('hidden'));
+      ['optIncludeProblems', 'optIncludeSolutions', 'optQuickAnswers'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderPrintArea);
+      });
+            document.getElementById('nativePrintBtn').addEventListener('click', () => {
+        const ex = getActiveExam();
+        const area = document.getElementById('printArea');
+        if (area) {
+          try { fitMathOverflow(area); } catch (e) {}
+          area.querySelectorAll('.choices-grid').forEach(g => {
+            g.style.gridTemplateColumns = 'repeat(5, minmax(0, 1fr))';
+          });
+        }
+        const oldTitle = document.title;
+        if (ex) document.title = ex.title;
+        const restore = () => { document.title = oldTitle; window.removeEventListener('afterprint', restore); };
+        window.addEventListener('afterprint', restore);
+        try { window.print(); }
+        catch (e) { restore(); showToast('이 환경에서는 인쇄가 막혀 있어요.'); }
+      });
+
+      document.getElementById('printPdfBtn').addEventListener('click', async () => {
+        const ex = getActiveExam();
+        const el = document.getElementById('printArea');
+        const btn = document.getElementById('printPdfBtn');
+        if (!el || typeof html2pdf === 'undefined') {
+          showToast('PDF 생성 라이브러리를 불러오는 중입니다. 잠시 후 다시 눌러주세요.');
+          return;
+        }
+        try { fitMathOverflow(el); } catch (e) {}
+        const origHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span>PDF 생성 중...</span>';
+                try {
+          const opt = { filename: (ex ? ex.title : '수학시험지') + '.pdf' };
+          const pages = [...el.querySelectorAll('.print-page')];
+          if (!pages.length) { showToast('출력할 쪽이 없습니다.'); return; }
+
+          const prevCss = pages.map(p => p.style.cssText);
+                    let pdfBlob;
+          if (!window.jspdf) { showToast('jsPDF를 불러오지 못했습니다. 새로고침 후 다시 시도하세요.'); return; }
+          try {
+            pages.forEach(p => {
+              p.style.boxShadow = 'none';
+              p.style.margin = '0';
+              p.style.overflow = 'visible';
+            });
+
+            if (document.fonts && document.fonts.ready) {
+              try { await document.fonts.ready; } catch (_) {}
+            }
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+
+            for (let i = 0; i < pages.length; i++) {
+              btn.innerHTML = `<span>PDF 생성 중 ${i + 1}/${pages.length}</span>`;
+              const canvas = await html2pdf()
+                .set({
+                  margin: 0,
+                  html2canvas: {
+                    scale: 2.5,
+                    useCORS: true,
+                    letterRendering: true,
+                    backgroundColor: '#ffffff',
+                    onclone: (clonedDoc) => {
+                      clonedDoc.querySelectorAll('.print-page').forEach(cp => {
+                        cp.style.overflow = 'visible';
+                        cp.style.height = 'auto';
+                        cp.style.minHeight = '1122px';
+                      });
+                      clonedDoc.querySelectorAll('.katex, .katex .base, .katex .sqrt, .katex .vlist-t, .katex .vlist-r, .katex .delimsizing').forEach(el => {
+                        el.style.overflow = 'visible';
+                        el.style.opacity = '1';
+                      });
+                    }
+                  }
+                })
+                .from(pages[i]).toCanvas().get('canvas');
+              const img = canvas.toDataURL('image/jpeg', 0.94);
+              canvas.width = 0; canvas.height = 0;
+              if (i > 0) pdf.addPage();
+              pdf.addImage(img, 'JPEG', 0, 0, 210, 297);
+              await new Promise(r => setTimeout(r, 0));
+            }
+            pdfBlob = pdf.output('blob');
+          } finally {
+            pages.forEach((p, i) => { p.style.cssText = prevCss[i]; });
+          }
+
+          const dl = (window.claude && claude.use) ? await claude.use('downloads').catch(() => null) : null;
+          if (dl) {
+            await dl.save({ filename: opt.filename, data: pdfBlob });
+            showToast('저장 확인창에서 허용해 주세요.');
+          } else {
+            const url = URL.createObjectURL(pdfBlob);
+            const a = document.createElement('a');
+            a.href = url; a.download = opt.filename;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+            showToast('PDF를 저장했습니다.');
+          }
+                } catch (err) {
+          console.error(err);
+          showToast('PDF 오류: ' + (err && err.message ? err.message : err));
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+          if (window.lucide) lucide.createIcons();
+        }
+      });
+
+      // Download standalone HTML file to user's device
+      document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'math-exam-studio.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        showToast('HTML 앱 파일을 저장했습니다.');
+      });
+
+      // Backup Modal
+      document.getElementById('openBackupBtn').addEventListener('click', () => {
+        document.getElementById('backupJsonTextarea').value = JSON.stringify(appState, null, 2);
+        document.getElementById('backupModal').classList.remove('hidden');
+      });
+      document.getElementById('closeBackupBtn').addEventListener('click', () => document.getElementById('backupModal').classList.add('hidden'));
+      document.getElementById('downloadBackupBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `math-workspace-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON 백업 파일을 저장했습니다.');
+      });
+      document.getElementById('copyBackupBtn').addEventListener('click', () => {
+        const ta = document.getElementById('backupJsonTextarea');
+        ta.select();
+        try {
+          if (navigator.clipboard) navigator.clipboard.writeText(ta.value);
+          else document.execCommand('copy');
+          showToast('JSON 데이터를 복사했습니다.');
+        } catch (e) {
+          document.execCommand('copy');
+          showToast('JSON 데이터를 복사했습니다.');
+        }
+      });
+      document.getElementById('importBackupBtn').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(document.getElementById('backupJsonTextarea').value);
+          if (!parsed.exams || !Array.isArray(parsed.exams)) throw new Error('Invalid');
+          appState = parsed;
+          saveState();
+          renderDashboard();
+          document.getElementById('backupModal').classList.add('hidden');
+          showToast('로컬 DB에 JSON을 반영했습니다.');
+        } catch (e) {
+          showToast('유효한 워크스페이스 JSON이 아닙니다.');
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        const nowIsLg = window.innerWidth >= 1024;
+        if (nowIsLg !== lastIsLg) {
+          lastIsLg = nowIsLg;
+          if (!document.getElementById('editorView').classList.contains('hidden')) {
+            updateEditorPaneVisibility();
+          }
+        }
+      });
+
+      window.addEventListener('beforeprint', () => {
+        const area = document.getElementById('printArea');
+        if (area && area.children.length) {
+          try { fitMathOverflow(area); } catch (e) {}
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      appState = await loadState();
+      bindGlobalEvents();
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>
