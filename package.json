@@ -1,0 +1,13 @@
+{
+  "name": "korean-sat-math-quiz-maker",
+  "private": true,
+  "version": "1.0.0",
+  "description": "개인 수학 시험지 워크스페이스 (N제 · 2028 모의고사) — 단일 HTML 앱",
+  "scripts": {
+    "build:css": "node scripts/build-css.mjs"
+  },
+  "devDependencies": {
+    "postcss": "^8.4.49",
+    "tailwindcss": "3.4.17"
+  }
+}
