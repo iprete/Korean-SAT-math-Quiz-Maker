@@ -1,3 +1,4 @@
+import { escapeHtml, safeImageSrc } from '../utils.js';
 import { NJE_THEMES, getExamFontClass } from '../config.js';
 import { fitMathOverflow } from '../math/fit.js';
 import { mathEscHtml, renderMathInElementSafe } from '../math/render.js';
@@ -64,7 +65,7 @@ async function paginateSolutions(area) {
   if (!src || src.dataset.paged) return;
   src.dataset.paged = '1';
   const accent = src.dataset.accent;
-  const title = src.dataset.title;
+  const title = escapeHtml(src.dataset.title);
   const quick = src.querySelector('.sol-quick');
   const items = [...src.querySelectorAll('.sol-item')];
   await Promise.all([...src.querySelectorAll('img')].map((im) => (im.decode ? im.decode().catch(() => {}) : null)));
@@ -283,7 +284,7 @@ export function renderPrintArea() {
                     q.stemImage
                       ? `
                     <div class="mt-3 flex justify-center">
-                      <img src="${q.stemImage}" class="max-h-48 object-contain" alt="문제 그림" />
+                      <img src="${safeImageSrc(q.stemImage)}" class="max-h-48 object-contain" alt="문제 그림" />
                     </div>
                   `
                       : ''
@@ -316,14 +317,14 @@ export function renderPrintArea() {
                     <div class="border-b-[1.5px] border-black pb-2.5 mb-4">
                       <div class="flex items-center justify-between">
                         <div class="w-24"></div>
-                        <div class="text-center text-[15px] font-bold tracking-tight font-kice-gothic">${ex.title || ex.headerText || '모의고사 문제지'}</div>
+                        <div class="text-center text-[15px] font-bold tracking-tight font-kice-gothic">${escapeHtml(ex.title || ex.headerText || '모의고사 문제지')}</div>
                         <div class="w-24 text-right text-[28px] font-bold leading-none font-kice-gothic">${pageNum}</div>
                       </div>
                       <div class="flex items-center justify-between mt-1.5">
                         <div class="w-24">
-                          <span class="inline-block border-[1.2px] border-black rounded-full px-3.5 py-0.5 text-[13px] font-bold font-kice">${ex.periodText || '제 2 교시'}</span>
+                          <span class="inline-block border-[1.2px] border-black rounded-full px-3.5 py-0.5 text-[13px] font-bold font-kice">${escapeHtml(ex.periodText || '제 2 교시')}</span>
                         </div>
-                        <div class="text-[30px] font-extrabold tracking-[0.08em] leading-tight font-kice-gothic">${ex.subjectText || '수학 영역'}</div>
+                        <div class="text-[30px] font-extrabold tracking-[0.08em] leading-tight font-kice-gothic">${escapeHtml(ex.subjectText || '수학 영역')}</div>
                         <div class="w-24"></div>
                       </div>
                     </div>
@@ -331,7 +332,7 @@ export function renderPrintArea() {
                       : `
                     <div class="border-b-[1.5px] border-black pb-1.5 mb-5 flex items-baseline justify-between font-kice-gothic">
                       <div class="text-[24px] font-bold w-16 leading-none">${!isOdd ? pageNum : ''}</div>
-                      <div class="text-[22px] font-extrabold tracking-[0.08em]">${ex.subjectText || '수학 영역'}</div>
+                      <div class="text-[22px] font-extrabold tracking-[0.08em]">${escapeHtml(ex.subjectText || '수학 영역')}</div>
                       <div class="text-[24px] font-bold w-16 text-right leading-none">${isOdd ? pageNum : ''}</div>
                     </div>
                   `
@@ -363,7 +364,7 @@ export function renderPrintArea() {
                 <div class="mt-6 pt-2 flex items-center justify-between text-[10px]">
                   <div class="w-1/3"></div>
                   <div class="kice-page-box font-sans"><span class="cur">${pageNum}</span><span class="tot">${totalPages}</span></div>
-                  <div class="w-1/3 text-right text-[10px] text-[#2b5b9e] font-sans">${ex.footerText || ''}</div>
+                  <div class="w-1/3 text-right text-[10px] text-[#2b5b9e] font-sans">${escapeHtml(ex.footerText || '')}</div>
                 </div>
               </div>`;
       });
@@ -381,7 +382,7 @@ export function renderPrintArea() {
                   ${
                     ex.headerText && ex.headerText.trim()
                       ? `
-                    <div class="border-b pb-2 mb-6 text-xs font-semibold" style="border-color:${theme.accent};color:${theme.accent}">${ex.headerText}</div>
+                    <div class="border-b pb-2 mb-6 text-xs font-semibold" style="border-color:${theme.accent};color:${theme.accent}">${escapeHtml(ex.headerText)}</div>
                   `
                       : '<div class="mb-2"></div>'
                   }
@@ -393,8 +394,8 @@ export function renderPrintArea() {
                         <div class="space-y-3">
                           <div class="flex items-center gap-2">
                             <span class="font-bold text-lg" style="color:${theme.accent}">${String(num).padStart(2, '0')}.</span>
-                            <span class="text-[11px] px-2 py-0.5 rounded font-semibold" style="background:${theme.badgeBg};color:${theme.badgeText}">${q.points}점</span>
-                            ${q.source ? `<span class="text-xs text-slate-400">${q.source}</span>` : ''}
+                            <span class="text-[11px] px-2 py-0.5 rounded font-semibold" style="background:${theme.badgeBg};color:${theme.badgeText}">${escapeHtml(q.points)}점</span>
+                            ${q.source ? `<span class="text-xs text-slate-400">${escapeHtml(q.source)}</span>` : ''}
                           </div>
                           <div class="p-math text-[15px] leading-relaxed" data-raw="${encodeURIComponent(q.stem)}"></div>
                           ${
@@ -415,7 +416,7 @@ export function renderPrintArea() {
                             q.stemImage
                               ? `
                             <div class="pt-1 flex justify-center">
-                              <img src="${q.stemImage}" class="max-h-56 object-contain rounded" alt="문제 그림" />
+                              <img src="${safeImageSrc(q.stemImage)}" class="max-h-56 object-contain rounded" alt="문제 그림" />
                             </div>
                           `
                               : ''
@@ -437,9 +438,9 @@ export function renderPrintArea() {
                   </div>
                 </div>
                 <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <div class="text-[11px] text-slate-400">${ex.footerText || ''}</div>
+                  <div class="text-[11px] text-slate-400">${escapeHtml(ex.footerText || '')}</div>
                   <div class="flex items-center gap-2.5">
-                    <span class="text-slate-400/80 text-[11px]">${ex.title}</span>
+                    <span class="text-slate-400/80 text-[11px]">${escapeHtml(ex.title)}</span>
                     <span class="font-bold text-slate-700">${pIdx + 1}</span>
                   </div>
                 </div>
@@ -452,7 +453,7 @@ export function renderPrintArea() {
     const accent = isMock ? '#111827' : theme.accent;
     const bgSoft = isMock ? '#f8fafc' : theme.bgSoft;
     html += `
-          <div id="solSource" data-accent="${accent}" data-title="${(ex.title || '').replace(/"/g, '&quot;')} · 해설지" style="position:absolute;left:-10000px;top:0;width:341px;visibility:hidden">
+          <div id="solSource" data-accent="${accent}" data-title="${escapeHtml(ex.title || '')} · 해설지" style="position:absolute;left:-10000px;top:0;width:341px;visibility:hidden">
             <div class="sol-quick">
               ${
                 incQuick
@@ -463,7 +464,7 @@ export function renderPrintArea() {
                     ${ex.questions
                       .map((q, i) => {
                         const ansDisp = q.type === 'mc' ? symbols[Number(q.answer) - 1] || q.answer : q.answer;
-                        return `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold">${i + 1}번 ${ansDisp}</span>`;
+                        return `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold">${i + 1}번 ${escapeHtml(ansDisp)}</span>`;
                       })
                       .join('')}
                   </div>
@@ -481,7 +482,7 @@ export function renderPrintArea() {
                   k === 0
                     ? `
                   <div class="font-bold text-sm mb-1.5" style="color:${accent}">${i + 1}번 해설</div>
-                  ${q.diagram ? `<img src="${q.diagram}" class="max-h-40 rounded border border-slate-200 my-1" alt="해설 그래프" />` : ''}
+                  ${q.diagram ? `<img src="${safeImageSrc(q.diagram)}" class="max-h-40 rounded border border-slate-200 my-1" alt="해설 그래프" />` : ''}
                 `
                     : ''
                 }

@@ -59,6 +59,50 @@ function getDB() {
   return dbPromise;
 }
 
+// 붙여 넣은 JSON(백업 복원·시험지 JSON 편집)을 앱이 다룰 수 있는 모양으로 맞춘다.
+// 쓸 수 없는 데이터면 이유를 담은 Error 를 던진다.
+const STR_FIELDS = ['source', 'stem', 'boxText', 'stemAfter', 'solution', 'stemImage', 'diagram'];
+let uidSeq = 0;
+const uid = (p) => `${p}-${Date.now().toString(36)}${(uidSeq++).toString(36)}`;
+export function normalizeExam(ex) {
+  if (!ex || typeof ex !== 'object' || Array.isArray(ex)) throw new Error('시험지 데이터가 객체가 아닙니다.');
+  if (!Array.isArray(ex.questions) || !ex.questions.length) throw new Error(`'${ex.title || ex.id || '이름 없음'}' 에 문항이 없습니다.`);
+  if (!ex.id || typeof ex.id !== 'string') ex.id = uid('ex');
+  if (typeof ex.title !== 'string') ex.title = String(ex.title ?? '');
+  const seen = new Set();
+  ex.questions = ex.questions.map((q) => {
+    if (!q || typeof q !== 'object') throw new Error('문항 데이터 형식이 올바르지 않습니다.');
+    if (!q.id || typeof q.id !== 'string' || seen.has(q.id)) q.id = uid('q');
+    seen.add(q.id);
+    STR_FIELDS.forEach((k) => {
+      if (q[k] != null && typeof q[k] !== 'string') q[k] = String(q[k]);
+    });
+    if (typeof q.stem !== 'string') q.stem = '';
+    if (!Array.isArray(q.choices)) q.choices = ['', '', '', '', ''];
+    q.choices = Array.from({ length: 5 }, (_, i) => (q.choices[i] == null ? '' : String(q.choices[i])));
+    if (q.answer != null) q.answer = String(q.answer);
+    if (q.points == null || isNaN(Number(q.points))) q.points = 3;
+    if (q.type !== 'mc' && q.type !== 'sa') q.type = 'mc';
+    return q;
+  });
+  return ex;
+}
+export function normalizeState(s) {
+  if (!s || typeof s !== 'object' || !Array.isArray(s.exams)) throw new Error('exams 배열이 없습니다.');
+  if (!s.exams.length) throw new Error('시험지가 하나도 없습니다.');
+  if (!Array.isArray(s.folders)) s.folders = [];
+  s.folders = s.folders
+    .filter((f) => f && typeof f === 'object' && f.id)
+    .map((f) => ({ ...f, id: String(f.id), name: String(f.name ?? '') }));
+  const ids = new Set();
+  s.exams.forEach((ex) => {
+    normalizeExam(ex);
+    if (ids.has(ex.id)) ex.id = uid('ex');
+    ids.add(ex.id);
+  });
+  return s;
+}
+
 export async function loadState() {
   let idbData = null,
     lsData = null;

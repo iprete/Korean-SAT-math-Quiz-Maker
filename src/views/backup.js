@@ -1,5 +1,5 @@
-import { appState, saveState, setAppState } from '../store.js';
-import { showToast } from '../utils.js';
+import { appState, normalizeState, saveState, setAppState, uiState } from '../store.js';
+import { confirmDialog, showToast } from '../utils.js';
 import { renderDashboard } from './dashboard.js';
 
 // HTML 저장 · JSON 백업 이벤트
@@ -51,17 +51,27 @@ export function bindBackupEvents() {
       showToast('JSON 데이터를 복사했습니다.');
     }
   });
-  document.getElementById('importBackupBtn').addEventListener('click', () => {
+  document.getElementById('importBackupBtn').addEventListener('click', async () => {
+    let parsed;
     try {
-      const parsed = JSON.parse(document.getElementById('backupJsonTextarea').value);
-      if (!parsed.exams || !Array.isArray(parsed.exams)) throw new Error('Invalid');
-      setAppState(parsed);
-      saveState();
-      renderDashboard();
-      document.getElementById('backupModal').classList.add('hidden');
-      showToast('로컬 DB에 JSON을 반영했습니다.');
+      parsed = normalizeState(JSON.parse(document.getElementById('backupJsonTextarea').value));
     } catch (e) {
-      showToast('유효한 워크스페이스 JSON이 아닙니다.');
+      showToast('유효한 워크스페이스 JSON이 아닙니다' + (e instanceof SyntaxError ? '.' : `: ${e.message}`));
+      return;
     }
+    const yes = await confirmDialog({
+      title: '작업 공간 전체를 덮어쓸까요?',
+      message: `지금 있는 시험지 ${appState.exams.length}개가 붙여 넣은 JSON(시험지 ${parsed.exams.length}개)으로 바뀌며 되돌릴 수 없습니다.\n필요하면 먼저 'JSON 파일 저장'으로 백업해 두세요.`,
+      okText: '덮어쓰기'
+    });
+    if (!yes) return;
+    setAppState(parsed);
+    uiState.activeExamId = null;
+    uiState.selectedFolder = 'all';
+    uiState.activeQuestionId = null;
+    saveState();
+    renderDashboard();
+    document.getElementById('backupModal').classList.add('hidden');
+    showToast('로컬 DB에 JSON을 반영했습니다.');
   });
 }

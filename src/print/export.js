@@ -2,6 +2,36 @@ import { PDF_SKIP_IDS, buildPrintableHtml, loadPdfLibs, openPreviewModal, printR
 import { getActiveExam } from '../store.js';
 import { saveBlob, showToast } from '../utils.js';
 
+// html2canvas 1.0.0 은 KaTeX 의 SVG(√ 기호, \widehat 등)를 크기를 잘못 잡아 빠뜨린다.
+// 원본에서 실제로 보이는 크기를 재 두었다가, 복제본에서는 그 크기의 <img>(SVG data URL)로 바꿔 그리게 한다.
+// √ 의 SVG 는 아주 넓게 그려 두고 부모(overflow:hidden)로 잘라 쓰므로, 부모가 자르는 경우에는 부모 너비까지만 쓴다.
+function measureKatexSvgs(page) {
+  return [...page.querySelectorAll('.katex svg')].map((svg) => {
+    const r = svg.getBoundingClientRect();
+    const parent = svg.parentElement;
+    let w = r.width;
+    if (parent && getComputedStyle(parent).overflow !== 'visible') w = Math.min(w, parent.getBoundingClientRect().width);
+    return [w, r.height];
+  });
+}
+function katexSvgsToImages(clonedPage, sizes) {
+  const doc = clonedPage.ownerDocument;
+  const serializer = new XMLSerializer();
+  [...clonedPage.querySelectorAll('.katex svg')].forEach((svg, i) => {
+    const [w, h] = sizes[i] || [0, 0];
+    if (!w || !h) return;
+    const copy = svg.cloneNode(true);
+    copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    copy.setAttribute('width', w);
+    copy.setAttribute('height', h);
+    copy.removeAttribute('style');
+    const img = doc.createElement('img');
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(serializer.serializeToString(copy));
+    img.style.cssText = `display:block;width:${w}px;height:${h}px;max-width:none`;
+    svg.replaceWith(img);
+  });
+}
+
 // 미리보기 · 인쇄 · PDF 이벤트
 export function bindPrintEvents() {
   // Preview & Print Modal
@@ -141,6 +171,7 @@ export function bindPrintEvents() {
 
         for (let i = 0; i < pages.length; i++) {
           btn.innerHTML = `<span>PDF 생성 중 ${i + 1}/${pages.length}</span>`;
+          const svgSizes = measureKatexSvgs(pages[i]);
           const canvas = await libs.html2canvas(pages[i], {
             scale: 2.5,
             useCORS: true,
@@ -158,6 +189,8 @@ export function bindPrintEvents() {
                   k.style.overflow = 'visible';
                   k.style.opacity = '1';
                 });
+              const cPage = cArea.querySelectorAll('.print-page')[i];
+              if (cPage) katexSvgsToImages(cPage, svgSizes);
             }
           });
           const img = canvas.toDataURL('image/jpeg', 0.94);

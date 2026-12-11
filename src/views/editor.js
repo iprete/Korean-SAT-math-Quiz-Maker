@@ -2,7 +2,7 @@ import { FONT_PRESETS, getExamFontClass } from '../config.js';
 import { renderIcons } from '../icons.js';
 import { renderMathInElementSafe, schedulePreview } from '../math/render.js';
 import { getActiveExam, getActiveQuestion, saveState, uiState } from '../store.js';
-import { readImageFile, showToast } from '../utils.js';
+import { confirmDialog, escapeHtml, readImageFile, showToast } from '../utils.js';
 import { renderDashboard } from './dashboard.js';
 import { openMathModal } from './mathModal.js';
 import { openSettingsModal } from './settings.js';
@@ -67,12 +67,12 @@ export function renderEditor() {
       const active = q.id === uiState.activeQuestionId;
       const previewText = q.stem.replace(/\$/g, '').slice(0, 26) || '빈 문항';
       return `
-      <button data-q-id="${q.id}" class="outline-item w-full text-left px-3 py-2.5 rounded-xl text-xs transition-colors ${active ? 'bg-emerald-50 border border-emerald-200 text-emerald-950 font-semibold' : 'hover:bg-slate-50 text-slate-700'}">
+      <button data-q-id="${escapeHtml(q.id)}" class="outline-item w-full text-left px-3 py-2.5 rounded-xl text-xs transition-colors ${active ? 'bg-emerald-50 border border-emerald-200 text-emerald-950 font-semibold' : 'hover:bg-slate-50 text-slate-700'}">
         <div class="flex items-center justify-between">
           <span>${idx + 1}번 (${q.type === 'sa' ? '단답' : '객관'})</span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${q.points}점</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(q.points)}점</span>
         </div>
-        <div class="text-[11px] text-slate-500 truncate mt-0.5">${previewText}</div>
+        <div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(previewText)}</div>
       </button>`;
     })
     .join('');
@@ -148,7 +148,7 @@ export function renderEditor() {
         return `
         <div class="flex items-center gap-2">
           <button data-ans="${i + 1}" class="set-ans-btn w-8 h-8 rounded-xl text-sm font-bold shrink-0 transition-colors ${isAns ? 'bg-emerald-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${sym}</button>
-          <textarea id="choiceInput_${i}" data-cidx="${i}" rows="1" placeholder="보기 ${i + 1} (5줄 한꺼번에 붙여넣기 가능)" class="choice-input flex-1 text-xs sm:text-sm font-mono border border-slate-200 rounded-xl px-3 py-1.5 focus:outline-none focus:border-emerald-700 resize-none leading-snug">${(q.choices[i] || '').replace(/</g, '&lt;')}</textarea>
+          <textarea id="choiceInput_${i}" data-cidx="${i}" rows="1" placeholder="보기 ${i + 1} (5줄 한꺼번에 붙여넣기 가능)" class="choice-input flex-1 text-xs sm:text-sm font-mono border border-slate-200 rounded-xl px-3 py-1.5 focus:outline-none focus:border-emerald-700 resize-none leading-snug">${escapeHtml(q.choices[i] || '')}</textarea>
           <button data-target="choiceInput_${i}" class="open-math-btn p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0" title="수식 입력">
             <i data-lucide="sigma" class="w-3.5 h-3.5"></i>
           </button>
@@ -307,11 +307,20 @@ export function bindEditorEvents() {
       showToast('최소 1개 문항은 남아 있어야 합니다.');
       return;
     }
-    ex.questions = ex.questions.filter((q) => q.id !== uiState.activeQuestionId);
-    uiState.activeQuestionId = ex.questions[0].id;
-    saveState();
-    renderEditor();
-    showToast('문항을 삭제했습니다.');
+    const idx = ex.questions.findIndex((q) => q.id === uiState.activeQuestionId);
+    if (idx < 0) return;
+    const delId = ex.questions[idx].id;
+    confirmDialog({ title: `${idx + 1}번 문항을 삭제할까요?`, message: '문제·선지·해설·그림이 모두 지워지며 되돌릴 수 없습니다.' }).then(
+      (yes) => {
+        if (!yes || getActiveExam() !== ex) return;
+        ex.questions = ex.questions.filter((q) => q.id !== delId);
+        // 지운 문항 바로 앞(첫 문항이면 새 첫 문항)으로 이동
+        uiState.activeQuestionId = ex.questions[Math.max(0, idx - 1)].id;
+        saveState();
+        renderEditor();
+        showToast('문항을 삭제했습니다.');
+      }
+    );
   });
 
   document.getElementById('qPointsSelect').addEventListener('change', (e) => {
@@ -392,12 +401,23 @@ export function bindEditorEvents() {
   document.getElementById('clearBoxBtn').addEventListener('click', () => {
     const q = getActiveQuestion();
     if (!q) return;
-    q.boxText = '';
-    q.stemAfter = '';
-    q._showBox = false;
-    saveState();
-    renderEditor();
-    showToast('조건 박스를 제거했습니다.');
+    const clear = () => {
+      q.boxText = '';
+      q.stemAfter = '';
+      q._showBox = false;
+      saveState();
+      renderEditor();
+      showToast('조건 박스를 제거했습니다.');
+    };
+    // 비어 있는 박스는 묻지 않고 바로 닫는다
+    if (!(q.boxText || '').trim() && !(q.stemAfter || '').trim()) return clear();
+    confirmDialog({
+      title: '조건 박스를 제거할까요?',
+      message: '박스 내용과 박스 아래 본문이 함께 지워집니다.',
+      okText: '제거'
+    }).then((yes) => {
+      if (yes && getActiveQuestion() === q) clear();
+    });
   });
 
   document.getElementById('qStemImageUpload').addEventListener('change', (e) => {

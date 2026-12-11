@@ -1,6 +1,6 @@
 import { FONT_PRESETS, MOCK_2028_BLUEPRINT, NJE_THEMES, createMockQuestionSlot } from '../config.js';
-import { appState, getActiveExam, getActiveQuestion, saveState, uiState } from '../store.js';
-import { showToast } from '../utils.js';
+import { appState, getActiveExam, getActiveQuestion, normalizeExam, saveState, uiState } from '../store.js';
+import { confirmDialog, showToast } from '../utils.js';
 import { renderEditor } from './editor.js';
 
 // ---------- 8. SETTINGS MODAL ----------
@@ -187,20 +187,30 @@ export function bindSettingsEvents() {
     showToast('헤더·문구 설정을 저장했습니다.');
   });
 
-  document.getElementById('applyExamJsonBtn').addEventListener('click', () => {
+  document.getElementById('applyExamJsonBtn').addEventListener('click', async () => {
+    const idx = appState.exams.findIndex((e) => e.id === uiState.activeExamId);
+    if (idx < 0) return;
+    let parsed;
     try {
-      const parsed = JSON.parse(document.getElementById('examJsonTextarea').value);
-      const idx = appState.exams.findIndex((e) => e.id === uiState.activeExamId);
-      if (idx >= 0 && parsed.questions) {
-        appState.exams[idx] = parsed;
-        uiState.activeExamId = parsed.id;
-        uiState.activeQuestionId = parsed.questions[0]?.id || null;
-        saveState();
-        renderEditor();
-        showToast('JSON 변경사항을 즉시 반영했습니다.');
-      }
+      parsed = normalizeExam(JSON.parse(document.getElementById('examJsonTextarea').value));
     } catch (err) {
-      showToast('JSON 형식이 올바르지 않습니다.');
+      showToast(err instanceof SyntaxError ? 'JSON 형식이 올바르지 않습니다.' : err.message);
+      return;
     }
+    // 다른 시험지와 id 가 겹치면 지금 시험지의 id 를 그대로 쓴다
+    if (appState.exams.some((e, i) => i !== idx && e.id === parsed.id)) parsed.id = appState.exams[idx].id;
+    const yes = await confirmDialog({
+      title: '이 시험지를 JSON 내용으로 바꿀까요?',
+      message: `지금 시험지(문항 ${appState.exams[idx].questions.length}개)가 붙여 넣은 내용(문항 ${parsed.questions.length}개)으로 바뀌며 되돌릴 수 없습니다.`,
+      okText: '반영',
+      danger: false
+    });
+    if (!yes || appState.exams[idx]?.id !== uiState.activeExamId) return;
+    appState.exams[idx] = parsed;
+    uiState.activeExamId = parsed.id;
+    uiState.activeQuestionId = parsed.questions[0].id;
+    saveState();
+    renderEditor();
+    showToast('JSON 변경사항을 즉시 반영했습니다.');
   });
 }

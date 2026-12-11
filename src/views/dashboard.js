@@ -3,7 +3,7 @@ import { renderIcons } from '../icons.js';
 import { renderMathInElementSafe } from '../math/render.js';
 import { openPreviewModal } from '../print/preview.js';
 import { appState, saveState, uiState } from '../store.js';
-import { debounce, openInputDialog, showToast } from '../utils.js';
+import { confirmDialog, debounce, escapeHtml, openInputDialog, showToast } from '../utils.js';
 import { openExamEditor } from './editor.js';
 
 function statusBadge(status) {
@@ -40,8 +40,8 @@ export function renderDashboard() {
     .map((f) => {
       const active = uiState.selectedFolder === f.id;
       return `
-      <button data-folder-id="${f.id}" class="folder-btn shrink-0 flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors ${active ? 'bg-emerald-100/80 text-emerald-900 font-semibold' : 'bg-white lg:bg-transparent border lg:border-0 border-slate-200 text-slate-600 hover:bg-slate-100'}">
-        <span class="flex items-center gap-2 truncate"><i data-lucide="${f.icon}" class="w-4 h-4 shrink-0"></i><span class="truncate">${f.name}</span></span>
+      <button data-folder-id="${escapeHtml(f.id)}" class="folder-btn shrink-0 flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors ${active ? 'bg-emerald-100/80 text-emerald-900 font-semibold' : 'bg-white lg:bg-transparent border lg:border-0 border-slate-200 text-slate-600 hover:bg-slate-100'}">
+        <span class="flex items-center gap-2 truncate"><i data-lucide="${escapeHtml(f.icon)}" class="w-4 h-4 shrink-0"></i><span class="truncate">${escapeHtml(f.name)}</span></span>
         <span class="text-[11px] opacity-75">${f.count}</span>
       </button>`;
     })
@@ -68,7 +68,7 @@ export function renderDashboard() {
         const accent = isMock ? '#111827' : theme.accent;
         return `
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-emerald-700/40 transition-colors shadow-sm">
-          <div class="flex items-start gap-3 min-w-0 cursor-pointer open-exam-trigger" data-exam-id="${ex.id}">
+          <div class="flex items-start gap-3 min-w-0 cursor-pointer open-exam-trigger" data-exam-id="${escapeHtml(ex.id)}">
             <div class="w-10 h-12 rounded-lg border border-slate-200 shrink-0 flex flex-col overflow-hidden bg-white">
               <div class="h-2.5" style="background:${accent}"></div>
               <div class="flex-1 p-1 space-y-1">
@@ -78,25 +78,25 @@ export function renderDashboard() {
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <h3 class="font-bold text-sm sm:text-base text-slate-900 truncate">${ex.title}</h3>
+                <h3 class="font-bold text-sm sm:text-base text-slate-900 truncate">${escapeHtml(ex.title)}</h3>
                 ${modeBadge(ex)}
                 ${statusBadge(ex.status)}
               </div>
               <div class="text-xs text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
-                <span>${isMock ? '평가원 2단 양식' : theme.name}</span>
+                <span>${isMock ? '평가원 2단 양식' : escapeHtml(theme.name)}</span>
                 <span>·</span>
                 <span>${ex.questions.length}문항</span>
                 <span>·</span>
-                <span>${ex.updatedAt}</span>
+                <span>${escapeHtml(ex.updatedAt)}</span>
               </div>
             </div>
           </div>
           <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
-            <button data-exam-id="${ex.id}" class="open-exam-trigger px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">편집</button>
-            <button data-preview-id="${ex.id}" class="quick-preview-btn px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1">
+            <button data-exam-id="${escapeHtml(ex.id)}" class="open-exam-trigger px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">편집</button>
+            <button data-preview-id="${escapeHtml(ex.id)}" class="quick-preview-btn px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1">
               <i data-lucide="eye" class="w-3.5 h-3.5"></i> 미리보기
             </button>
-            <button data-del-exam="${ex.id}" class="del-exam-btn p-1.5 rounded-xl hover:bg-rose-50 text-slate-400 hover:text-rose-600" title="삭제">
+            <button data-del-exam="${escapeHtml(ex.id)}" class="del-exam-btn p-1.5 rounded-xl hover:bg-rose-50 text-slate-400 hover:text-rose-600" title="삭제">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
           </div>
@@ -125,10 +125,10 @@ function renderQuestionBank() {
         ({ ex, q, num }) => `
     <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2 shadow-sm">
       <div class="flex items-center justify-between text-xs text-slate-500">
-        <span class="font-semibold text-emerald-800">${ex.title} · ${num}번 (${q.points}점)</span>
-        <button data-exam-id="${ex.id}" data-q-id="${q.id}" class="bank-jump-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">열기</button>
+        <span class="font-semibold text-emerald-800">${escapeHtml(ex.title)} · ${num}번 (${escapeHtml(q.points)}점)</span>
+        <button data-exam-id="${escapeHtml(ex.id)}" data-q-id="${escapeHtml(q.id)}" class="bank-jump-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">열기</button>
       </div>
-      <div class="text-xs text-slate-400 truncate">${q.source || '출처 없음'}</div>
+      <div class="text-xs text-slate-400 truncate">${escapeHtml(q.source || '출처 없음')}</div>
       <div class="bank-stem text-sm text-slate-900 line-clamp-3" data-raw="${encodeURIComponent(q.stem)}"></div>
     </div>
   `
@@ -169,10 +169,18 @@ export function bindDashboardEvents() {
         showToast('최소 1개의 시험지는 유지해야 합니다.');
         return;
       }
-      appState.exams = appState.exams.filter((x) => x.id !== del.dataset.delExam);
-      saveState();
-      renderDashboard();
-      showToast('시험지를 삭제했습니다.');
+      const target = appState.exams.find((x) => x.id === del.dataset.delExam);
+      if (!target) return;
+      confirmDialog({
+        title: '시험지를 삭제할까요?',
+        message: `'${target.title || '제목 없음'}' 시험지의 문항 ${target.questions.length}개가 모두 지워지며 되돌릴 수 없습니다.`
+      }).then((yes) => {
+        if (!yes) return;
+        appState.exams = appState.exams.filter((x) => x.id !== target.id);
+        saveState();
+        renderDashboard();
+        showToast('시험지를 삭제했습니다.');
+      });
       return;
     }
     const prev = e.target.closest('.quick-preview-btn');
