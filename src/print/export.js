@@ -32,6 +32,20 @@ function katexSvgsToImages(clonedPage, sizes) {
   });
 }
 
+// 캔버스 → JPEG. toBlob 은 부르는 순간 캔버스 내용을 복사해 두고 인코딩은 백그라운드에서 하므로
+// 기다리지 않고 다음 쪽을 찍을 수 있다. toBlob 이 없는 브라우저는 예전처럼 toDataURL.
+const JPEG_QUALITY = 0.94;
+function canvasToJpeg(canvas) {
+  if (!canvas.toBlob) return Promise.resolve(canvas.toDataURL('image/jpeg', JPEG_QUALITY));
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => (blob ? blob.arrayBuffer().then((buf) => resolve(new Uint8Array(buf)), reject) : reject(new Error('JPEG 인코딩 실패'))),
+      'image/jpeg',
+      JPEG_QUALITY
+    );
+  });
+}
+
 // 미리보기 · 인쇄 · PDF 이벤트
 export function bindPrintEvents() {
   // Preview & Print Modal
@@ -152,15 +166,17 @@ export function bindPrintEvents() {
         return;
       }
 
-      const prevCss = pages.map((p) => p.style.cssText);
+      // 쪽 하나만 담은 무대를 문서 맨 위(0,0)에 두고 그 무대만 찍는다.
+      // html2canvas 는 찍을 때마다 문서를 통째로 복제하므로, 미리보기 전체(#previewModal)는 복제에서 빼고
+      // 지금 찍는 쪽의 사본만 복제되게 한다 (예전에는 쪽마다 모든 쪽을 복제해 쪽 수의 제곱으로 느려졌다).
+      // 쪽은 CSS 로 A4(210×297mm) 고정이고 바깥 요소에서 물려받는 글꼴 설정이 없으므로 같은 모양으로 그려진다.
+      const stage = document.createElement('div');
+      stage.id = 'pdfCaptureStage';
+      stage.setAttribute('aria-hidden', 'true');
+      stage.style.cssText = 'position:absolute;left:0;top:0;z-index:-1;pointer-events:none;';
+      document.body.appendChild(stage);
       let pdfBlob;
       try {
-        // 쪽은 CSS 로 A4(210×297mm) 고정이므로 그림자·간격만 없앤다
-        pages.forEach((p) => {
-          p.style.boxShadow = 'none';
-          p.style.margin = '0';
-        });
-
         if (document.fonts && document.fonts.ready) {
           try {
             await document.fonts.ready;
@@ -168,43 +184,52 @@ export function bindPrintEvents() {
         }
         const { jsPDF } = libs;
         const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+        const jpegs = [];
 
         for (let i = 0; i < pages.length; i++) {
           btn.innerHTML = `<span>PDF 생성 중 ${i + 1}/${pages.length}</span>`;
-          const svgSizes = measureKatexSvgs(pages[i]);
-          const canvas = await libs.html2canvas(pages[i], {
+          const page = pages[i].cloneNode(true);
+          page.querySelectorAll('.page-overflow-badge').forEach((n) => n.remove());
+          page.style.boxShadow = 'none';
+          page.style.margin = '0';
+          stage.replaceChildren(page);
+          const svgSizes = measureKatexSvgs(page);
+          const canvas = await libs.html2canvas(page, {
             scale: 2.5,
             useCORS: true,
             logging: false,
             backgroundColor: '#ffffff',
-            // 편집기·대시보드·다른 모달은 복제하지 않는다 (쪽마다 문서 전체를 복제하던 비용 절감)
-            ignoreElements: (node) =>
-              (!!node.id && PDF_SKIP_IDS.has(node.id)) || (node.classList && node.classList.contains('page-overflow-badge')),
+            // 미리보기·편집기·대시보드·다른 모달은 복제하지 않는다
+            ignoreElements: (node) => !!node.id && (node.id === 'previewModal' || PDF_SKIP_IDS.has(node.id)),
             onclone: (clonedDoc) => {
-              const cArea = clonedDoc.getElementById('printArea');
-              if (!cArea) return;
-              cArea
+              const cStage = clonedDoc.getElementById('pdfCaptureStage');
+              if (!cStage) return;
+              cStage
                 .querySelectorAll('.katex, .katex .base, .katex .sqrt, .katex .vlist-t, .katex .vlist-r, .katex .delimsizing')
                 .forEach((k) => {
                   k.style.overflow = 'visible';
                   k.style.opacity = '1';
                 });
-              const cPage = cArea.querySelectorAll('.print-page')[i];
+              const cPage = cStage.firstElementChild;
               if (cPage) katexSvgsToImages(cPage, svgSizes);
             }
           });
-          const img = canvas.toDataURL('image/jpeg', 0.94);
+          // JPEG 인코딩은 toBlob 으로 백그라운드에서 하게 두고 곧바로 다음 쪽을 찍는다
+          // (toBlob 은 부를 때 캔버스 내용을 복사해 두므로 바로 캔버스를 비워도 된다)
+          jpegs.push(canvasToJpeg(canvas));
           canvas.width = 0;
           canvas.height = 0;
-          if (i > 0) pdf.addPage();
-          pdf.addImage(img, 'JPEG', 0, 0, 210, 297);
           await new Promise((r) => setTimeout(r, 0));
         }
+        btn.innerHTML = '<span>PDF 저장 중...</span>';
+        const imgs = await Promise.all(jpegs);
+        imgs.forEach((img, i) => {
+          if (i > 0) pdf.addPage();
+          pdf.addImage(img, 'JPEG', 0, 0, 210, 297);
+        });
         pdfBlob = pdf.output('blob');
       } finally {
-        pages.forEach((p, i) => {
-          p.style.cssText = prevCss[i];
-        });
+        stage.remove();
       }
 
       await saveBlob(opt.filename, pdfBlob);

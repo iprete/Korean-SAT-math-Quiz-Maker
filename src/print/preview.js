@@ -179,24 +179,28 @@ async function paginateSolutions(area) {
       </div>`;
     if (first && quick) pg.querySelector('.sol-top').appendChild(quick);
     area.insertBefore(pg, src);
-    pg.cap = PAGE_H - PAD * 2 - pg.querySelector('.sol-top').offsetHeight - 8;
+    pg.cap = first ? firstCap : restCap;
     pg.cols = pg.querySelectorAll('.sol-col');
     return pg;
   };
 
-  // 높이는 한 번만 읽는다 (실제 열과 같은 flex column 조건, 폭 341px)
-  const prevDisplay = src.style.display;
-  const prevDirection = src.style.flexDirection;
-  src.style.display = 'flex';
-  src.style.flexDirection = 'column';
+  // 레이아웃은 여기서 한 번만 읽는다: 첫 쪽·나머지 쪽 머리글 높이, 덩어리 높이, 자를 수 있는 줄 경계.
+  // (예전에는 쪽을 만들 때마다 offsetHeight 를 읽어 그때마다 미리보기 전체를 다시 배치했다)
+  // #solSource 는 실제 단과 같은 flex column, 폭 341px 로 만들어져 있다.
+  let firstCap = 0,
+    restCap = 0;
+  const firstPg = makePage(true);
+  const probePg = makePage(false);
+  firstCap = PAGE_H - PAD * 2 - firstPg.querySelector('.sol-top').offsetHeight - 8;
+  restCap = PAGE_H - PAD * 2 - probePg.querySelector('.sol-top').offsetHeight - 8;
+  firstPg.cap = firstCap;
+  probePg.remove();
   const heights = items.map((it) => it.getBoundingClientRect().height);
   // 한 단에 다 들어가기 어려운 긴 덩어리는 잘라도 되는 높이(줄과 줄 사이)를 미리 재 둔다
   const cuts = items.map((it, i) => (heights[i] > 300 ? lineCuts(it) : []));
-  src.style.display = prevDisplay;
-  src.style.flexDirection = prevDirection;
 
   // 이후에는 레이아웃을 읽지 않고 계산만으로 나눈다
-  let pg = makePage(true);
+  let pg = firstPg;
   let c = 0,
     used = 0,
     count = 0;
@@ -584,7 +588,7 @@ export function renderPrintArea() {
     const accent = isMock ? '#111827' : theme.accent;
     const bgSoft = isMock ? '#f8fafc' : theme.bgSoft;
     html += `
-          <div id="solSource" data-accent="${accent}" data-title="${escapeHtml(ex.title || '')} · 해설지" style="position:absolute;left:-10000px;top:0;width:341px;visibility:hidden">
+          <div id="solSource" data-accent="${accent}" data-title="${escapeHtml(ex.title || '')} · 해설지" style="position:absolute;left:-10000px;top:0;width:341px;visibility:hidden;display:flex;flex-direction:column">
             <div class="sol-quick">
               ${
                 incQuick
@@ -758,13 +762,17 @@ let printRenderToken = 0;
 
 // 쪽 높이(A4)를 넘는 내용이 있으면 미리보기에서 빨갛게 표시 (인쇄하면 그 부분이 잘림)
 function markOverflowPages(area) {
-  let count = 0;
-  area.querySelectorAll('.print-page').forEach((pg) => {
+  // 먼저 모든 쪽을 읽고 나서 한꺼번에 표시한다 (읽기·쓰기를 번갈아 하면 쪽마다 다시 배치됨)
+  const pages = [...area.querySelectorAll('.print-page')];
+  pages.forEach((pg) => {
     const old = pg.querySelector(':scope > .page-overflow-badge');
     if (old) old.remove();
-    const over = pg.scrollHeight > pg.clientHeight + 2;
-    pg.classList.toggle('page-overflow', over);
-    if (over) {
+  });
+  const over = pages.map((pg) => pg.scrollHeight > pg.clientHeight + 2);
+  let count = 0;
+  pages.forEach((pg, i) => {
+    pg.classList.toggle('page-overflow', over[i]);
+    if (over[i]) {
       count++;
       pg.insertAdjacentHTML('beforeend', '<div class="page-overflow-badge">내용이 쪽을 넘쳐 인쇄 시 아래가 잘립니다</div>');
     }

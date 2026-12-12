@@ -208,7 +208,7 @@ export function fitMathOverflow(area) {
         let w = memo.get(key);
         if (w === undefined) {
           try {
-            probe.innerHTML = katex.renderToString('\\displaystyle ' + tex, { throwOnError: false });
+            probe.innerHTML = katex.renderToString('\\displaystyle ' + tex, { throwOnError: false, output: 'html' });
             w = probe.firstElementChild.getBoundingClientRect().width;
           } catch (e) {
             w = 1e9;
@@ -219,7 +219,7 @@ export function fitMathOverflow(area) {
       };
       j.wraps.forEach((w) => {
         const wrapped = autoWrapDisplayTex(decodeURIComponent(w.dataset.tex), measure, j.maxW - 2);
-        if (wrapped) w.innerHTML = katex.renderToString(wrapped, { displayMode: true, throwOnError: false });
+        if (wrapped) w.innerHTML = katex.renderToString(wrapped, { displayMode: true, throwOnError: false, output: 'html' });
       });
     });
     probe.remove();

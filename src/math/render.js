@@ -63,7 +63,7 @@ function katexHtml(tex, display) {
   const key = (display ? 'D' : 'I') + tex;
   let h = KATEX_CACHE.get(key);
   if (h === undefined) {
-    h = katex.renderToString(tex, { displayMode: display, throwOnError: false });
+    h = katex.renderToString(tex, { displayMode: display, throwOnError: false, output: 'html' });
     if (mathCacheEnabled) {
       if (KATEX_CACHE.size > 5000) KATEX_CACHE.clear();
       KATEX_CACHE.set(key, h);
