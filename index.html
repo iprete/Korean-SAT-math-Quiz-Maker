@@ -301,6 +301,22 @@
                 <div id="qSolutionPreview" class="text-sm text-slate-900 leading-relaxed space-y-1.5 break-words"></div>
               </div>
             </div>
+
+            <div id="rubricCard" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-700">채점 기준</span>
+                <span id="rubricSumBadge" class="text-[11px] px-2 py-0.5 rounded-lg font-semibold"></span>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">평가항목 (채점표 회색 줄 · 비우면 문제 본문)</label>
+                <input id="rubricTitleInput" type="text" class="w-full text-sm text-slate-800 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-700 font-mono" placeholder="예: 표본공간 $S$를 표현하여라." />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">채점 기준 (한 줄에 하나, 끝에 <b>| 배점</b>)</label>
+                <textarea id="rubricInput" rows="5" class="w-full text-sm text-slate-800 border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-emerald-700 font-mono leading-relaxed" placeholder="$P(X=5)=\frac{4}{36}=\frac{1}{9}$ 을 구하였는가? | 3&#10;7가지 경우로 분류하고 확률을 올바르게 계산하였는가? | 5"></textarea>
+              </div>
+              <div id="rubricPreview" class="rounded-xl bg-slate-50 border border-slate-200/80 p-2.5 text-xs text-slate-800 space-y-1"></div>
+            </div>
           </div>
         </section>
       </main>
@@ -486,6 +502,7 @@
           <label class="flex items-center gap-1 cursor-pointer"><input id="optIncludeProblems" type="checkbox" checked class="rounded text-emerald-700" /> 문제</label>
           <label class="flex items-center gap-1 cursor-pointer"><input id="optIncludeSolutions" type="checkbox" checked class="rounded text-emerald-700" /> 해설</label>
           <label class="flex items-center gap-1 cursor-pointer"><input id="optQuickAnswers" type="checkbox" checked class="rounded text-emerald-700" /> 빠른 정답</label>
+          <label id="optRubricWrap" class="hidden flex items-center gap-1 cursor-pointer"><input id="optRubric" type="checkbox" checked class="rounded text-emerald-700" /> 채점기준표</label>
         </div>
         <div id="essayPreviewCtl" class="hidden flex items-center gap-1.5 text-xs font-medium">
           <span class="text-slate-500">쪽 배치</span>

@@ -40,7 +40,7 @@ export function bindPrintEvents() {
   document
     .getElementById('closePreviewBtn')
     .addEventListener('click', () => document.getElementById('previewModal').classList.add('hidden'));
-  ['optIncludeProblems', 'optIncludeSolutions', 'optQuickAnswers'].forEach((id) => {
+  ['optIncludeProblems', 'optIncludeSolutions', 'optQuickAnswers', 'optRubric'].forEach((id) => {
     document.getElementById(id).addEventListener('change', renderPrintArea);
   });
   // 논술: 자동 배치 ↔ 쪽별 지정 (쪽별 지정으로 바꾸면 지금 보이는 배치에서 시작)

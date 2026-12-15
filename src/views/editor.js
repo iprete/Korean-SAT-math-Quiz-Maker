@@ -1,4 +1,4 @@
-import { FONT_PRESETS, createEssayQuestion, essayLabels, getExamFontClass } from '../config.js';
+import { FONT_PRESETS, createEssayQuestion, essayLabels, getExamFontClass, parseRubric, rubricSum } from '../config.js';
 import { renderIcons } from '../icons.js';
 import { renderMathInElementSafe, schedulePreview } from '../math/render.js';
 import { getActiveExam, getActiveQuestion, saveState, uiState } from '../store.js';
@@ -40,6 +40,26 @@ export function updateEditorPaneVisibility() {
     const active = b.dataset.pane === uiState.mobilePane;
     b.className = `mobile-pane-btn flex-1 py-1.5 rounded-lg text-xs ${active ? 'font-semibold bg-emerald-50 text-emerald-900' : 'font-medium text-slate-600'}`;
   });
+}
+
+// 논술 채점 기준 미리보기 + 배점 합 확인
+function renderRubricPreview(q) {
+  const rows = parseRubric(q.rubric);
+  const box = document.getElementById('rubricPreview');
+  box.innerHTML = rows.length
+    ? rows
+        .map(
+          (r) =>
+            `<div class="flex items-start gap-2"><div class="rb-math flex-1 min-w-0 break-words"></div><div class="shrink-0 font-semibold ${r.points == null ? 'text-rose-600' : 'text-slate-600'}">${r.points == null ? '배점?' : r.points + '점'}</div></div>`
+        )
+        .join('')
+    : '<div class="text-slate-400">기준을 입력하면 여기에 정리됩니다.</div>';
+  box.querySelectorAll('.rb-math').forEach((el, i) => renderMathInElementSafe(el, rows[i].text, false));
+  const sum = rubricSum(rows);
+  const pts = Number(q.points) || 0;
+  const badge = document.getElementById('rubricSumBadge');
+  badge.textContent = rows.length ? `기준 합 ${sum}점 / 배점 ${pts}점` : '';
+  badge.className = `text-[11px] px-2 py-0.5 rounded-lg font-semibold ${!rows.length ? '' : sum === pts ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`;
 }
 
 export function renderEditor() {
@@ -116,6 +136,12 @@ export function renderEditor() {
   document.getElementById('qBoxInput').value = q.boxText || '';
   document.getElementById('qStemAfterInput').value = q.stemAfter || '';
   document.getElementById('qSolutionInput').value = q.solution || '';
+  document.getElementById('rubricCard').classList.toggle('hidden', !isEssay);
+  if (isEssay) {
+    document.getElementById('rubricTitleInput').value = q.rubricTitle || '';
+    document.getElementById('rubricInput').value = q.rubric || '';
+    renderRubricPreview(q);
+  }
 
   const boxWrap = document.getElementById('qBoxEditorWrap');
   const boxPrev = document.getElementById('qBoxPreview');
@@ -357,11 +383,27 @@ export function bindEditorEvents() {
     const v = Math.max(0, Math.floor(Number(e.target.value)) || 0);
     q.points = v;
     saveState();
+    if (getActiveExam()?.mode === 'essay') renderRubricPreview(q);
     // 목록의 배점 표시만 갱신 (입력 중 포커스 유지)
     const item = document.querySelector(`.outline-item[data-q-id="${CSS.escape(q.id)}"] .rounded`);
     if (item) item.textContent = `${v}점`;
   });
   document.getElementById('qPointsInput').addEventListener('change', () => renderEditor());
+  document.getElementById('rubricTitleInput').addEventListener('input', (e) => {
+    const q = getActiveQuestion();
+    if (!q) return;
+    q.rubricTitle = e.target.value;
+    saveState();
+  });
+  let rubricTimer = 0;
+  document.getElementById('rubricInput').addEventListener('input', (e) => {
+    const q = getActiveQuestion();
+    if (!q) return;
+    q.rubric = e.target.value;
+    saveState();
+    clearTimeout(rubricTimer);
+    rubricTimer = setTimeout(() => getActiveQuestion() === q && renderRubricPreview(q), 150);
+  });
   document.getElementById('qSubToggle').addEventListener('change', (e) => {
     const q = getActiveQuestion();
     if (!q) return;

@@ -227,6 +227,29 @@ export function essayLabels(questions) {
   });
 }
 
+// 채점 기준: 한 줄에 하나, 끝의 '| 배점' (예: '…구하였는가? | 3'). 배점이 없는 줄은 앞 기준에 이어 붙인다.
+const RUBRIC_PTS_RE = /\s*\|\s*(\d+(?:\.\d+)?)\s*점?\s*$/;
+export function parseRubric(text) {
+  const rows = [];
+  (text || '').split(/\r?\n/).forEach((line) => {
+    if (!line.trim()) return;
+    const m = line.match(RUBRIC_PTS_RE);
+    if (m) rows.push({ text: line.slice(0, m.index).trim(), points: Number(m[1]) });
+    else if (rows.length && rows[rows.length - 1].open) rows[rows.length - 1].text += '\n' + line.trim();
+    else rows.push({ text: line.trim(), points: null, open: true });
+    if (m && rows.length > 1 && rows[rows.length - 2].open) {
+      // 배점 없이 시작한 줄 + 배점 있는 줄 → 한 기준으로 합친다
+      const last = rows.pop();
+      const prev = rows[rows.length - 1];
+      prev.text += '\n' + last.text;
+      prev.points = last.points;
+      prev.open = false;
+    }
+  });
+  return rows.map(({ text, points }) => ({ text, points }));
+}
+export const rubricSum = (rows) => rows.reduce((a, r) => a + (Number(r.points) || 0), 0);
+
 export const ESSAY_DEFAULTS = { essayLayout: 'auto', essayPages: [], essayGapMm: 30, essayInfoBox: false };
 
 export function createEssayQuestion(extra = {}) {

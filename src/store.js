@@ -61,7 +61,7 @@ function getDB() {
 
 // 붙여 넣은 JSON(백업 복원·시험지 JSON 편집)을 앱이 다룰 수 있는 모양으로 맞춘다.
 // 쓸 수 없는 데이터면 이유를 담은 Error 를 던진다.
-const STR_FIELDS = ['source', 'stem', 'boxText', 'stemAfter', 'solution', 'stemImage', 'diagram'];
+const STR_FIELDS = ['source', 'stem', 'boxText', 'stemAfter', 'solution', 'stemImage', 'diagram', 'rubricTitle', 'rubric'];
 let uidSeq = 0;
 const uid = (p) => `${p}-${Date.now().toString(36)}${(uidSeq++).toString(36)}`;
 export function normalizeExam(ex) {

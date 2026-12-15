@@ -3,7 +3,7 @@ import { NJE_THEMES, essayLabels, getExamFontClass } from '../config.js';
 import { fitMathOverflow } from '../math/fit.js';
 import { mathEscHtml, renderMathInElementSafe } from '../math/render.js';
 import { getActiveExam, saveState } from '../store.js';
-import { adjustEssayCounts, attachEssayPoints, essaySourceHtml, paginateEssay } from './essay.js';
+import { adjustEssayCounts, attachEssayPoints, essaySourceHtml, paginateEssay, paginateRubric, rubricSourceHtml } from './essay.js';
 
 // ---------- 9. PREVIEW & PDF RENDERER (N제 vs 2028 모의고사) ----------
 export function openPreviewModal() {
@@ -305,7 +305,9 @@ export function renderPrintArea() {
   if (essayCtl) {
     essayCtl.classList.toggle('hidden', !isEssay);
     document.getElementById('essayPreviewLayout').value = ex.essayLayout === 'manual' ? 'manual' : 'auto';
+    document.getElementById('optRubricWrap').classList.toggle('hidden', !isEssay);
   }
+  const incRubric = isEssay && document.getElementById('optRubric').checked;
   const theme = NJE_THEMES.find((t) => t.id === ex.themeId) || NJE_THEMES[0];
 
   let html = '';
@@ -644,6 +646,8 @@ export function renderPrintArea() {
           </div>`;
   }
 
+  if (incRubric) html += rubricSourceHtml(ex);
+
   area.innerHTML =
     html || '<div class="bg-white p-8 rounded-xl text-center text-sm text-slate-500">출력할 항목(문제/해설)을 선택하세요.</div>';
   area.querySelectorAll('.p-math').forEach((el) => {
@@ -689,6 +693,8 @@ export function renderPrintArea() {
       });
       if (token !== printRenderToken) return;
       await paginateSolutions(area);
+      if (token !== printRenderToken) return;
+      await paginateRubric(area, ex);
       if (token !== printRenderToken) return;
       markOverflowPages(area);
     })

@@ -1,5 +1,5 @@
 import { escapeHtml, safeImageSrc } from '../utils.js';
-import { ESSAY_DEFAULTS, essayLabels, getExamFontClass } from '../config.js';
+import { ESSAY_DEFAULTS, essayLabels, getExamFontClass, parseRubric, rubricSum } from '../config.js';
 
 // ---------- 논술 양식 (1단, [문제 n] / [문제 n-k], 배점 [n점], 'N쪽 중 M쪽') ----------
 // 문항은 먼저 화면 밖 #essaySource 에 쪽과 같은 폭으로 그려 높이를 잰 뒤,
@@ -224,4 +224,113 @@ export function adjustEssayCounts(ex, k, d) {
   ex.essayLayout = 'manual';
   ex.essayPages = counts;
   return true;
+}
+
+// ---------- 논술 채점 기준표 (논제 | 평가항목 | 배점 | 점수) ----------
+// 문항마다 한 덩어리(회색 평가항목 줄 + 기준 줄들)로 그려 높이를 잰 뒤 쪽에 나눠 담는다. 쪽마다 머리줄을 다시 넣는다.
+const RB_PAD_X = 16; // mm
+const RB_COLS = 'grid-template-columns:17mm minmax(0,1fr) 15mm 15mm';
+const mathSpan = (t) => (t && t.trim() ? `<span class="p-math" data-raw="${encodeURIComponent(t)}"></span>` : '');
+const cell = (style, inner = '', cls = '') =>
+  `<div class="rb-cell ${cls}" style="${style}">${inner}</div>`;
+
+function rubricRows(ex) {
+  const labels = essayLabels(ex.questions);
+  return ex.questions
+    .map((q, i) => {
+      let rows = parseRubric(q.rubric);
+      const pts = Number(q.points) > 0 ? Number(q.points) : 0;
+      if (!rows.length && !pts) return null; // 공통 발문만 있는 큰 문항
+      if (!rows.length) rows = [{ text: '', points: pts }];
+      const title =
+        (q.rubricTitle || '').trim() ||
+        (q.stem || '').replace(/\[박스\][\s\S]*?\[\/박스\]/g, ' ').trim() ||
+        (q.stemAfter || '').trim();
+      return { label: labels[i].replace(/^문제\s*/, ''), title, rows };
+    })
+    .filter(Boolean);
+}
+
+export function rubricSourceHtml(ex) {
+  const groups = rubricRows(ex);
+  const blocks = groups
+    .map((g) => {
+      const n = g.rows.length + 1;
+      return `<div class="rb-block" style="display:grid;${RB_COLS}">
+        ${cell(`grid-row:1 / span ${n};grid-column:1`, g.label, 'rb-label')}
+        ${cell('grid-column:2 / span 3', mathSpan(g.title), 'rb-title')}
+        ${g.rows
+          .map(
+            (r) =>
+              cell('grid-column:2', mathSpan(r.text), 'rb-text') +
+              cell('grid-column:3', r.points == null ? '' : escapeHtml(r.points), 'rb-pts') +
+              cell('grid-column:4', '', 'rb-score')
+          )
+          .join('')}
+      </div>`;
+    })
+    .join('');
+  const total = groups.reduce((a, g) => a + rubricSum(g.rows), 0);
+  return `<div id="rubricSource" class="${getExamFontClass(ex)} text-[12.5px] leading-[1.6] text-black" style="position:absolute;left:-10000px;top:0;width:${210 - RB_PAD_X * 2}mm;visibility:hidden">
+    ${blocks}
+    <div class="rb-total" style="display:grid;${RB_COLS}">
+      ${cell('grid-column:1 / span 2', '합계', 'rb-head')}${cell('grid-column:3', String(total), 'rb-head')}${cell('grid-column:4', '', 'rb-head')}
+    </div>
+  </div>`;
+}
+
+export async function paginateRubric(area, ex) {
+  const src = area.querySelector('#rubricSource');
+  if (!src || src.dataset.paged) return;
+  src.dataset.paged = '1';
+  const blocks = [...src.querySelectorAll(':scope > .rb-block')];
+  const totalRow = src.querySelector(':scope > .rb-total');
+  const hs = blocks.map((b) => b.getBoundingClientRect().height);
+  const totalH = totalRow.getBoundingClientRect().height;
+  const title = escapeHtml((ex.title || ex.headerText || '논술') + ' 채점 기준표');
+  const fontCls = getExamFontClass(ex);
+  const pages = [];
+  const makePage = (first) => {
+    const pg = document.createElement('div');
+    pg.className = `print-page rubric-page ${fontCls} bg-white shadow-md text-black text-[12.5px] leading-[1.6]`;
+    pg.style.cssText = `padding:14mm ${RB_PAD_X}mm 12mm;display:flex;flex-direction:column`;
+    pg.innerHTML = `
+      ${
+        first
+          ? `<div class="shrink-0 mb-4">
+          <div class="text-center text-[19px] font-extrabold tracking-tight font-kice-gothic">${title}</div>
+          <div class="flex justify-end mt-3"><table class="essay-info text-[12px] font-kice-gothic"><tr>
+            <th>이름</th><td style="width:34mm"></td><th>총점</th><td style="width:24mm"></td>
+          </tr></table></div>
+        </div>`
+          : ''
+      }
+      <div class="rb-body flex-1 min-h-0">
+        <div class="rb-table" style="border-left:1px solid #000;border-top:1px solid #000">
+          <div style="display:grid;${RB_COLS}">
+            ${cell('', '논제', 'rb-head')}${cell('', '평가항목', 'rb-head')}${cell('', '배점', 'rb-head')}${cell('', '점수', 'rb-head')}
+          </div>
+        </div>
+      </div>
+      <div class="shrink-0 pt-3 text-center text-[11px] font-kice-gothic rb-pageno"></div>`;
+    area.insertBefore(pg, src);
+    const body = pg.querySelector('.rb-body');
+    pg.table = pg.querySelector('.rb-table');
+    pg.cap = body.clientHeight - pg.table.offsetHeight;
+    pg.used = 0;
+    pages.push(pg);
+    return pg;
+  };
+  let pg = makePage(true);
+  blocks.forEach((b, i) => {
+    const isLast = i === blocks.length - 1;
+    const need = hs[i] + (isLast ? totalH : 0);
+    if (pg.used && pg.used + need > pg.cap) pg = makePage(false);
+    pg.table.appendChild(b);
+    pg.used += hs[i];
+  });
+  if (pg.used + totalH > pg.cap && pg.used) pg = makePage(false);
+  pg.table.appendChild(totalRow);
+  pages.forEach((p, k) => (p.querySelector('.rb-pageno').textContent = `채점 기준표 ${k + 1} / ${pages.length}`));
+  src.remove();
 }
