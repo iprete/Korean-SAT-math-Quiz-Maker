@@ -1,4 +1,4 @@
-import { createMock30TemplateQuestions } from '../config.js';
+import { ESSAY_DEFAULTS, createEssayQuestion, createMock30TemplateQuestions } from '../config.js';
 import { appState, saveState, uiState } from '../store.js';
 import { openExamEditor } from './editor.js';
 
@@ -45,8 +45,35 @@ export function bindNewExamEvents() {
   document.getElementById('createNewExamConfirmBtn').addEventListener('click', () => {
     const title = document.getElementById('newExamTitleField').value.trim() || '새 수학 시험지';
     const isMock = uiState.newExamMode === 'mock';
+    const isEssay = uiState.newExamMode === 'essay';
     const newId = 'ex-' + Date.now();
     const newQId = 'q-' + Date.now();
+    if (isEssay) {
+      const q1 = createEssayQuestion({
+        stem: '함수 $f(x) = x^3 - 3x$ 에 대하여 곡선 $y = f(x)$ 와 직선 $y = k$ 가 서로 다른 세 점에서 만나도록 하는 실수 $k$ 의 값의 범위를 구하시오.',
+        points: 15
+      });
+      appState.exams.unshift({
+        id: newId,
+        folderId: uiState.selectedFolder !== 'all' && uiState.selectedFolder !== 'none' ? uiState.selectedFolder : '',
+        mode: 'essay',
+        ...ESSAY_DEFAULTS,
+        questionsPerPage: 2,
+        title,
+        status: 'draft',
+        themeId: 'kice',
+        headerText: '',
+        periodText: '',
+        subjectText: '',
+        footerText: '',
+        updatedAt: new Date().toISOString().slice(0, 10),
+        questions: [q1]
+      });
+      document.getElementById('newExamModal').classList.add('hidden');
+      saveState();
+      openExamEditor(newId, q1.id);
+      return;
+    }
     appState.exams.unshift({
       id: newId,
       folderId: uiState.selectedFolder !== 'all' && uiState.selectedFolder !== 'none' ? uiState.selectedFolder : '',

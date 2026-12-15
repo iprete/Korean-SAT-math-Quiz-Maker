@@ -1,4 +1,4 @@
-import { FONT_PRESETS, getExamFontClass } from '../config.js';
+import { FONT_PRESETS, createEssayQuestion, essayLabels, getExamFontClass } from '../config.js';
 import { renderIcons } from '../icons.js';
 import { renderMathInElementSafe, schedulePreview } from '../math/render.js';
 import { getActiveExam, getActiveQuestion, saveState, uiState } from '../store.js';
@@ -51,7 +51,12 @@ export function renderEditor() {
   document.getElementById('mobileQCount').textContent = ex.questions.length;
 
   const modeBadgeBtn = document.getElementById('editorModeBadgeBtn');
-  if (ex.mode === 'mock') {
+  const isEssay = ex.mode === 'essay';
+  const labels = isEssay ? essayLabels(ex.questions) : null;
+  if (isEssay) {
+    modeBadgeBtn.className = 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-900 shrink-0';
+    modeBadgeBtn.textContent = `논술 · ${ex.essayLayout === 'manual' ? '쪽별 지정' : '자동 배치'}`;
+  } else if (ex.mode === 'mock') {
     modeBadgeBtn.className = 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white shrink-0';
     modeBadgeBtn.textContent = '2028 모의고사';
   } else {
@@ -69,8 +74,8 @@ export function renderEditor() {
       return `
       <button data-q-id="${escapeHtml(q.id)}" class="outline-item w-full text-left px-3 py-2.5 rounded-xl text-xs transition-colors ${active ? 'bg-emerald-50 border border-emerald-200 text-emerald-950 font-semibold' : 'hover:bg-slate-50 text-slate-700'}">
         <div class="flex items-center justify-between">
-          <span>${idx + 1}번 (${q.type === 'sa' ? '단답' : '객관'})</span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(q.points)}점</span>
+          <span class="${isEssay && q.sub && idx > 0 ? 'pl-3' : ''}">${isEssay ? `[${labels[idx]}]` : `${idx + 1}번 (${q.type === 'sa' ? '단답' : '객관'})`}</span>
+          ${isEssay && !(Number(q.points) > 0) ? '' : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(q.points)}점</span>`}
         </div>
         <div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(previewText)}</div>
       </button>`;
@@ -88,12 +93,24 @@ export function renderEditor() {
   const q = getActiveQuestion();
   if (!q) return;
   const qIdx = ex.questions.findIndex((x) => x.id === q.id);
-  document.getElementById('currentQBadge').textContent = `${qIdx + 1}번 문항`;
-  document.getElementById('qPointsSelect').value = String(q.points);
+  document.getElementById('currentQBadge').textContent = isEssay ? `[${labels[qIdx]}]` : `${qIdx + 1}번 문항`;
+  const ptsSel = document.getElementById('qPointsSelect');
+  ptsSel.value = String(q.points);
+  ptsSel.classList.toggle('hidden', isEssay);
+  const ptsWrap = document.getElementById('qPointsInputWrap');
+  ptsWrap.classList.toggle('hidden', !isEssay);
+  ptsWrap.classList.toggle('flex', isEssay);
+  document.getElementById('qPointsInput').value = Number(q.points) > 0 ? String(q.points) : '';
+  const subWrap = document.getElementById('qSubWrap');
+  subWrap.classList.toggle('hidden', !isEssay || qIdx === 0);
+  subWrap.classList.toggle('flex', isEssay && qIdx > 0);
+  document.getElementById('qSubToggle').checked = !!q.sub;
   document.getElementById('qTypeSelect').value = q.type;
+  document.getElementById('qTypeSelect').classList.toggle('hidden', isEssay);
   const qBreakEl = document.getElementById('qBreakSelect');
-  qBreakEl.classList.toggle('hidden', ex.mode !== 'mock');
-  qBreakEl.value = q.pageBreak || 'auto';
+  qBreakEl.classList.toggle('hidden', !(ex.mode === 'mock' || (isEssay && ex.essayLayout !== 'manual')));
+  qBreakEl.querySelector('option[value="col"]').hidden = isEssay;
+  qBreakEl.value = isEssay && q.pageBreak === 'col' ? 'auto' : q.pageBreak || 'auto';
   document.getElementById('qSourceInput').value = q.source || '';
   document.getElementById('qStemInput').value = q.stem || '';
   document.getElementById('qBoxInput').value = q.boxText || '';
@@ -258,17 +275,20 @@ export function bindEditorEvents() {
   const addQuestionFn = () => {
     const ex = getActiveExam();
     if (!ex) return;
-    const nq = {
-      id: 'q-' + Date.now(),
-      source: '',
-      points: 3,
-      type: 'mc',
-      stem: '',
-      choices: ['', '', '', '', ''],
-      answer: '1',
-      solution: '',
-      diagram: ''
-    };
+    const nq =
+      ex.mode === 'essay'
+        ? createEssayQuestion()
+        : {
+            id: 'q-' + Date.now(),
+            source: '',
+            points: 3,
+            type: 'mc',
+            stem: '',
+            choices: ['', '', '', '', ''],
+            answer: '1',
+            solution: '',
+            diagram: ''
+          };
     ex.questions.push(nq);
     uiState.activeQuestionId = nq.id;
     uiState.mobilePane = 'problem';
@@ -330,6 +350,24 @@ export function bindEditorEvents() {
       saveState();
       renderEditor();
     }
+  });
+  document.getElementById('qPointsInput').addEventListener('input', (e) => {
+    const q = getActiveQuestion();
+    if (!q) return;
+    const v = Math.max(0, Math.floor(Number(e.target.value)) || 0);
+    q.points = v;
+    saveState();
+    // 목록의 배점 표시만 갱신 (입력 중 포커스 유지)
+    const item = document.querySelector(`.outline-item[data-q-id="${CSS.escape(q.id)}"] .rounded`);
+    if (item) item.textContent = `${v}점`;
+  });
+  document.getElementById('qPointsInput').addEventListener('change', () => renderEditor());
+  document.getElementById('qSubToggle').addEventListener('change', (e) => {
+    const q = getActiveQuestion();
+    if (!q) return;
+    q.sub = e.target.checked;
+    saveState();
+    renderEditor();
   });
   document.getElementById('qTypeSelect').addEventListener('change', (e) => {
     const q = getActiveQuestion();

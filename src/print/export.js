@@ -1,5 +1,6 @@
 import { PDF_SKIP_IDS, buildPrintableHtml, loadPdfLibs, openPreviewModal, printReady, renderPrintArea } from './preview.js';
-import { getActiveExam } from '../store.js';
+import { getActiveExam, saveState } from '../store.js';
+import { lastEssayCounts } from './essay.js';
 import { saveBlob, showToast } from '../utils.js';
 
 // html2canvas 1.0.0 은 KaTeX 의 SVG(√ 기호, \widehat 등)를 크기를 잘못 잡아 빠뜨린다.
@@ -41,6 +42,16 @@ export function bindPrintEvents() {
     .addEventListener('click', () => document.getElementById('previewModal').classList.add('hidden'));
   ['optIncludeProblems', 'optIncludeSolutions', 'optQuickAnswers'].forEach((id) => {
     document.getElementById(id).addEventListener('change', renderPrintArea);
+  });
+  // 논술: 자동 배치 ↔ 쪽별 지정 (쪽별 지정으로 바꾸면 지금 보이는 배치에서 시작)
+  document.getElementById('essayPreviewLayout').addEventListener('change', (e) => {
+    const ex = getActiveExam();
+    if (!ex) return;
+    ex.essayLayout = e.target.value;
+    if (ex.essayLayout === 'manual') ex.essayPages = lastEssayCounts.slice();
+    ex.updatedAt = new Date().toISOString().slice(0, 10);
+    saveState();
+    renderPrintArea();
   });
   // ----- 브라우저 인쇄 / 벡터 PDF -----
   const PRINT_GUIDE_KEY = 'math_exam_hide_print_guide';
@@ -179,7 +190,8 @@ export function bindPrintEvents() {
             backgroundColor: '#ffffff',
             // 편집기·대시보드·다른 모달은 복제하지 않는다 (쪽마다 문서 전체를 복제하던 비용 절감)
             ignoreElements: (node) =>
-              (!!node.id && PDF_SKIP_IDS.has(node.id)) || (node.classList && node.classList.contains('page-overflow-badge')),
+              (!!node.id && PDF_SKIP_IDS.has(node.id)) ||
+              (node.classList && (node.classList.contains('page-overflow-badge') || node.classList.contains('essay-page-ctl'))),
             onclone: (clonedDoc) => {
               const cArea = clonedDoc.getElementById('printArea');
               if (!cArea) return;

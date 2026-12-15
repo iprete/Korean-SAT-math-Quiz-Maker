@@ -45,7 +45,7 @@ export const FONT_PRESETS = [
 ];
 
 export function getExamFontClass(ex) {
-  const fid = (ex && ex.fontStyle) || (ex && ex.mode === 'mock' ? 'kice' : 'gothic');
+  const fid = (ex && ex.fontStyle) || (ex && (ex.mode === 'mock' || ex.mode === 'essay') ? 'kice' : 'gothic');
   const found = FONT_PRESETS.find((f) => f.id === fid) || FONT_PRESETS[0];
   return found.cls;
 }
@@ -211,12 +211,116 @@ export function createMock30TemplateQuestions() {
   return MOCK_2028_BLUEPRINT.map((bp, idx) => createMockQuestionSlot(idx, bp));
 }
 
+// ---------- 논술 양식 ----------
+// 문항 번호: 하위 문항(sub)이 아니면 [문제 n], 하위 문항이면 바로 앞 큰 문항 번호를 이어 [문제 n-k]
+export function essayLabels(questions) {
+  let main = 0,
+    sub = 0;
+  return questions.map((q, i) => {
+    const isSub = !!q.sub && i > 0;
+    if (isSub) sub++;
+    else {
+      main++;
+      sub = 0;
+    }
+    return isSub ? `문제 ${main}-${sub}` : `문제 ${main}`;
+  });
+}
+
+export const ESSAY_DEFAULTS = { essayLayout: 'auto', essayPages: [], essayGapMm: 30, essayInfoBox: false };
+
+export function createEssayQuestion(extra = {}) {
+  return {
+    id: 'q-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    source: '',
+    points: 10,
+    type: 'sa',
+    sub: false,
+    stem: '',
+    boxText: '',
+    stemAfter: '',
+    choices: ['', '', '', '', ''],
+    answer: '',
+    solution: '',
+    diagram: '',
+    ...extra
+  };
+}
+
 export const DEFAULT_STATE = {
   folders: [
     { id: 'f-nje', name: 'N제 단원별 문제집' },
-    { id: 'f-mock', name: '2028 모의고사' }
+    { id: 'f-mock', name: '2028 모의고사' },
+    { id: 'f-essay', name: '수리 논술' }
   ],
   exams: [
+    {
+      id: 'ex-essay-1',
+      folderId: 'f-essay',
+      mode: 'essay',
+      ...ESSAY_DEFAULTS,
+      title: '수리 논술 연습 1회',
+      status: 'draft',
+      themeId: 'kice',
+      headerText: '수리 논술 연습 문제지 (자연계열)',
+      periodText: '',
+      subjectText: '',
+      footerText: '',
+      updatedAt: '2026-12-15',
+      questions: [
+        {
+          id: 'q-e1',
+          source: '',
+          points: 15,
+          type: 'sa',
+          sub: false,
+          stem: '주머니에 $1$부터 $8$까지의 자연수가 하나씩 적힌 공 $8$개가 있다. 이 주머니에서 임의로 공 $3$개를 동시에 꺼낼 때, 꺼낸 공에 적힌 수 중 가장 큰 수를 확률변수 $X$라 하자. $\\mathrm{E}(X)$의 값을 구하시오.',
+          choices: ['', '', '', '', ''],
+          answer: '$\\frac{27}{4}$',
+          solution:
+            '$\\mathrm{P}(X=k) = \\frac{{}_{k-1}\\mathrm{C}_{2}}{{}_{8}\\mathrm{C}_{3}}$ 이므로\n$$\\mathrm{E}(X) = \\sum_{k=3}^{8} k \\cdot \\frac{{}_{k-1}\\mathrm{C}_{2}}{56} = \\frac{378}{56} = \\frac{27}{4}$$',
+          diagram: ''
+        },
+        {
+          id: 'q-e2',
+          source: '',
+          points: 0,
+          type: 'sa',
+          sub: false,
+          stem: '실수 $a$에 대하여 함수 $f(x) = x^3 - 3ax^2 + 4$가 다음 조건을 만족시킨다.',
+          boxText: '(가) 함수 $f(x)$는 $x = 2$에서 극값을 갖는다.\n(나) 방정식 $f(x) = k$의 서로 다른 실근의 개수가 $3$이다.',
+          stemAfter: '',
+          choices: ['', '', '', '', ''],
+          answer: '',
+          solution: "$f'(x) = 3x^2 - 6ax$ 이고 $f'(2) = 0$ 에서 $a = 1$ 이다.",
+          diagram: ''
+        },
+        {
+          id: 'q-e3',
+          source: '',
+          points: 8,
+          type: 'sa',
+          sub: true,
+          stem: '$a$의 값을 구하시오.',
+          choices: ['', '', '', '', ''],
+          answer: '$1$',
+          solution: "$f'(2) = 12 - 12a = 0$ 이므로 $a = 1$ 이다.",
+          diagram: ''
+        },
+        {
+          id: 'q-e4',
+          source: '',
+          points: 12,
+          type: 'sa',
+          sub: true,
+          stem: '조건 (나)를 만족시키는 실수 $k$의 값의 범위를 구하시오.',
+          choices: ['', '', '', '', ''],
+          answer: '$0 < k < 4$',
+          solution: '$f(x) = x^3 - 3x^2 + 4$ 의 극댓값은 $f(0) = 4$, 극솟값은 $f(2) = 0$ 이므로 $0 < k < 4$ 이다.',
+          diagram: ''
+        }
+      ]
+    },
     {
       id: 'ex-mock-2028',
       folderId: 'f-mock',

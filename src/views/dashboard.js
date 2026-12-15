@@ -14,6 +14,9 @@ function statusBadge(status) {
 }
 
 function modeBadge(ex) {
+  if (ex.mode === 'essay') {
+    return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-900">논술 · ${ex.essayLayout === 'manual' ? '쪽별 지정' : '자동 배치'}</span>`;
+  }
   if (ex.mode === 'mock') {
     return '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-900 text-white">2028 모의고사</span>';
   }
@@ -65,7 +68,8 @@ export function renderDashboard() {
       .map((ex) => {
         const isMock = ex.mode === 'mock';
         const theme = NJE_THEMES.find((t) => t.id === ex.themeId) || NJE_THEMES[0];
-        const accent = isMock ? '#111827' : theme.accent;
+        const isEssay = ex.mode === 'essay';
+        const accent = isMock ? '#111827' : isEssay ? '#92400e' : theme.accent;
         return `
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-emerald-700/40 transition-colors shadow-sm">
           <div class="flex items-start gap-3 min-w-0 cursor-pointer open-exam-trigger" data-exam-id="${escapeHtml(ex.id)}">
@@ -83,7 +87,7 @@ export function renderDashboard() {
                 ${statusBadge(ex.status)}
               </div>
               <div class="text-xs text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
-                <span>${isMock ? '평가원 2단 양식' : escapeHtml(theme.name)}</span>
+                <span>${isMock ? '평가원 2단 양식' : isEssay ? '논술 1단 양식' : escapeHtml(theme.name)}</span>
                 <span>·</span>
                 <span>${ex.questions.length}문항</span>
                 <span>·</span>

@@ -222,3 +222,55 @@ body {
     min-height: 0.5px !important;
   }
 }
+
+/* ----- 논술 양식 ----- */
+.essay-info {
+  border-collapse: collapse;
+}
+.essay-info th,
+.essay-info td {
+  border: 1px solid #000;
+  height: 9mm;
+  padding: 0 2.5mm;
+}
+.essay-info th {
+  font-weight: 700;
+  background: #f4f1e4;
+  white-space: nowrap;
+}
+.essay-page-ctl {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #fff;
+  font:
+    600 11px/1.4 'Noto Sans KR',
+    sans-serif;
+}
+.essay-page-ctl button {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 14px;
+  line-height: 1;
+}
+.essay-page-ctl button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.32);
+}
+.essay-page-ctl button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+@media print {
+  .essay-page-ctl {
+    display: none !important;
+  }
+}

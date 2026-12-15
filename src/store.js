@@ -83,8 +83,11 @@ export function normalizeExam(ex) {
     if (q.answer != null) q.answer = String(q.answer);
     if (q.points == null || isNaN(Number(q.points))) q.points = 3;
     if (q.type !== 'mc' && q.type !== 'sa') q.type = 'mc';
+    if (q.sub != null) q.sub = !!q.sub;
     return q;
   });
+  if (ex.essayPages != null)
+    ex.essayPages = Array.isArray(ex.essayPages) ? ex.essayPages.map((n) => Math.max(1, Math.floor(Number(n)) || 1)) : [];
   return ex;
 }
 export function normalizeState(s) {

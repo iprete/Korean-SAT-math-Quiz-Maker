@@ -1,8 +1,9 @@
 import { escapeHtml, safeImageSrc } from '../utils.js';
-import { NJE_THEMES, getExamFontClass } from '../config.js';
+import { NJE_THEMES, essayLabels, getExamFontClass } from '../config.js';
 import { fitMathOverflow } from '../math/fit.js';
 import { mathEscHtml, renderMathInElementSafe } from '../math/render.js';
-import { getActiveExam } from '../store.js';
+import { getActiveExam, saveState } from '../store.js';
+import { adjustEssayCounts, attachEssayPoints, essaySourceHtml, paginateEssay } from './essay.js';
 
 // ---------- 9. PREVIEW & PDF RENDERER (N제 vs 2028 모의고사) ----------
 export function openPreviewModal() {
@@ -299,12 +300,21 @@ export function renderPrintArea() {
   const area = document.getElementById('printArea');
   const symbols = ['①', '②', '③', '④', '⑤'];
   const isMock = ex.mode === 'mock';
+  const isEssay = ex.mode === 'essay';
+  const essayCtl = document.getElementById('essayPreviewCtl');
+  if (essayCtl) {
+    essayCtl.classList.toggle('hidden', !isEssay);
+    document.getElementById('essayPreviewLayout').value = ex.essayLayout === 'manual' ? 'manual' : 'auto';
+  }
   const theme = NJE_THEMES.find((t) => t.id === ex.themeId) || NJE_THEMES[0];
 
   let html = '';
 
   if (incProb) {
-    if (isMock) {
+    if (isEssay) {
+      // ===== 논술 양식: 높이를 잰 뒤 쪽에 나눠 담는다 (paginateEssay) =====
+      html += essaySourceHtml(ex);
+    } else if (isMock) {
       // ===== 2028학년도 평가원 예시문항 모의고사 양식 (쪽당 2~4문항 가변 배치) =====
       const KICE_2028_PAGES = [
         { left: 2, right: 2 }, // P1: 1~4 (4문항)
@@ -581,8 +591,10 @@ export function renderPrintArea() {
   }
 
   if (incSol) {
-    const accent = isMock ? '#111827' : theme.accent;
-    const bgSoft = isMock ? '#f8fafc' : theme.bgSoft;
+    const accent = isMock || isEssay ? '#111827' : theme.accent;
+    const bgSoft = isMock || isEssay ? '#f8fafc' : theme.bgSoft;
+    const essayLbl = isEssay ? essayLabels(ex.questions) : null;
+    const qName = (i) => (essayLbl ? `[${essayLbl[i]}]` : `${i + 1}번`);
     html += `
           <div id="solSource" data-accent="${accent}" data-title="${escapeHtml(ex.title || '')} · 해설지" style="position:absolute;left:-10000px;top:0;width:341px;visibility:hidden">
             <div class="sol-quick">
@@ -595,7 +607,8 @@ export function renderPrintArea() {
                     ${ex.questions
                       .map((q, i) => {
                         const ansDisp = q.type === 'mc' ? symbols[Number(q.answer) - 1] || q.answer : q.answer;
-                        return `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold">${i + 1}번 ${escapeHtml(ansDisp)}</span>`;
+                        if (isEssay && !String(q.answer || '').trim()) return '';
+                        return `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold">${qName(i)} ${isEssay ? `<span class="p-math" data-raw="${encodeURIComponent(ansDisp)}"></span>` : escapeHtml(ansDisp)}</span>`;
                       })
                       .join('')}
                   </div>
@@ -612,7 +625,7 @@ export function renderPrintArea() {
                 ${
                   k === 0
                     ? `
-                  <div class="font-bold text-sm mb-1.5" style="color:${accent}">${i + 1}번 해설</div>
+                  <div class="font-bold text-sm mb-1.5" style="color:${accent}">${qName(i)} 해설</div>
                   ${q.diagram ? `<img src="${safeImageSrc(q.diagram)}" class="max-h-40 rounded border border-slate-200 my-1" alt="해설 그래프" />` : ''}
                 `
                     : ''
@@ -667,6 +680,14 @@ export function renderPrintArea() {
       if (token !== printRenderToken) return;
       fitMathOverflow(area);
       fitChoices();
+      attachEssayPoints(area);
+      await paginateEssay(area, ex, (k, d) => {
+        if (!adjustEssayCounts(ex, k, d)) return;
+        ex.updatedAt = new Date().toISOString().slice(0, 10);
+        saveState();
+        renderPrintArea();
+      });
+      if (token !== printRenderToken) return;
       await paginateSolutions(area);
       if (token !== printRenderToken) return;
       markOverflowPages(area);
@@ -732,7 +753,7 @@ export async function buildPrintableHtml({ embedFonts = false } = {}) {
   const ex = getActiveExam();
   const title = mathEscHtml((ex && ex.title) || '수학 시험지');
   const area = document.getElementById('printArea').cloneNode(true);
-  area.querySelectorAll('.page-overflow-badge').forEach((n) => n.remove());
+  area.querySelectorAll('.page-overflow-badge, .essay-page-ctl').forEach((n) => n.remove());
   area.querySelectorAll('.page-overflow').forEach((n) => n.classList.remove('page-overflow'));
   const css = await collectPageCss(embedFonts);
   return `<!DOCTYPE html>
