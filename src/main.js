@@ -12,6 +12,7 @@ import { bindMathModalEvents } from './views/mathModal.js';
 import { bindNewExamEvents } from './views/newExam.js';
 import { bindSettingsEvents } from './views/settings.js';
 import { bindShareEvents } from './views/share.js';
+import { bindProblemPasteEvents } from './views/problemPaste.js';
 import aiRules from './ai-rules.txt?raw';
 import { showToast } from './utils.js';
 import * as config from './config.js';
@@ -57,6 +58,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   bindPrintEvents();
   bindBackupEvents();
   bindShareEvents();
+  bindProblemPasteEvents();
   // AI 에게 줄 문제 작성 규칙 복사 (대시보드·편집기 오른쪽 위의 작은 아이콘)
   document.querySelectorAll('.copy-ai-rules-btn').forEach((b) =>
     b.addEventListener('click', async () => {
