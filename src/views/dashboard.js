@@ -5,6 +5,7 @@ import { openPreviewModal } from '../print/preview.js';
 import { appState, saveState, uiState } from '../store.js';
 import { confirmDialog, debounce, escapeHtml, openInputDialog, showToast } from '../utils.js';
 import { openExamEditor } from './editor.js';
+import { openShareSend } from './share.js';
 
 function statusBadge(status) {
   if (status === 'done')
@@ -100,6 +101,9 @@ export function renderDashboard() {
             <button data-preview-id="${escapeHtml(ex.id)}" class="quick-preview-btn px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1">
               <i data-lucide="eye" class="w-3.5 h-3.5"></i> 미리보기
             </button>
+            <button data-share-exam="${escapeHtml(ex.id)}" class="share-exam-btn p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700" title="다른 기기로 보내기 (복사·파일)">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+            </button>
             <button data-del-exam="${escapeHtml(ex.id)}" class="del-exam-btn p-1.5 rounded-xl hover:bg-rose-50 text-slate-400 hover:text-rose-600" title="삭제">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
@@ -185,6 +189,11 @@ export function bindDashboardEvents() {
         renderDashboard();
         showToast('시험지를 삭제했습니다.');
       });
+      return;
+    }
+    const share = e.target.closest('.share-exam-btn');
+    if (share) {
+      openShareSend(share.dataset.shareExam);
       return;
     }
     const prev = e.target.closest('.quick-preview-btn');

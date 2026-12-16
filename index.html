@@ -34,6 +34,10 @@
           <i data-lucide="file-code" class="w-4 h-4"></i>
           <span>HTML 저장</span>
         </button>
+        <button id="pasteExamBtn" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow-sm" title="다른 기기에서 보낸 시험지 붙여넣기">
+          <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
+          <span>붙여넣기</span>
+        </button>
         <button id="openBackupBtn" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow-sm">
           <i data-lucide="braces" class="w-4 h-4"></i>
           <span>JSON 백업·수정</span>
@@ -553,6 +557,39 @@
       <textarea id="backupJsonTextarea" rows="8" class="w-full text-[11px] font-mono border border-slate-200 rounded-xl p-2.5 bg-slate-50" placeholder="여기에 JSON 데이터를 붙여넣고 불러오기를 누르세요."></textarea>
       <div class="flex justify-end gap-2">
         <button id="importBackupBtn" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold">JSON 불러오기 (덮어쓰기)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 시험지 보내기 / 붙여넣기 (다른 기기로 옮기기) ================= -->
+  <div id="shareExamModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="shareExamTitle" class="font-bold text-base text-slate-900 truncate"></h2>
+        <button id="closeShareExamBtn" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p id="shareExamDesc" class="text-xs text-slate-500 leading-relaxed"></p>
+      <div id="shareSendBtns" class="flex gap-2">
+        <button id="shareCopyBtn" class="flex-1 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+          <i data-lucide="copy" class="w-4 h-4"></i> 클립보드 복사
+        </button>
+        <button id="shareFileBtn" class="flex-1 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold flex items-center justify-center gap-1.5">
+          <i data-lucide="download" class="w-4 h-4"></i> 파일로 받기
+        </button>
+      </div>
+      <div id="shareRecvBtns" class="flex gap-2">
+        <button id="shareReadClipBtn" class="flex-1 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold flex items-center justify-center gap-1.5">
+          <i data-lucide="clipboard-paste" class="w-4 h-4"></i> 클립보드에서 가져오기
+        </button>
+        <label class="flex-1 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="file-code" class="w-4 h-4"></i> 파일 열기
+          <input id="shareFileInput" type="file" accept=".json,application/json,text/plain" class="hidden" />
+        </label>
+      </div>
+      <textarea id="shareExamText" rows="8" class="w-full text-[11px] font-mono border border-slate-200 rounded-xl p-2.5 bg-slate-50" placeholder="다른 기기에서 복사한 시험지 내용을 여기에 붙여넣으세요."></textarea>
+      <div id="shareRecvFoot" class="flex items-center justify-between gap-2">
+        <span id="shareRecvInfo" class="text-[11px] text-slate-500"></span>
+        <button id="shareAddBtn" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold">새 시험지로 추가</button>
       </div>
     </div>
   </div>

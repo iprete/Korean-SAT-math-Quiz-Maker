@@ -38,6 +38,7 @@ export const PDF_SKIP_IDS = new Set([
   'settingsModal',
   'backupModal',
   'newExamModal',
+  'shareExamModal',
   'inputDialogModal',
   'toast'
 ]);
