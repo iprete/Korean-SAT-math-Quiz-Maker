@@ -1,5 +1,5 @@
 import { appState, normalizeState, saveState, setAppState, uiState } from '../store.js';
-import { confirmDialog, showToast } from '../utils.js';
+import { confirmDialog, saveBlob, showToast } from '../utils.js';
 import { renderDashboard } from './dashboard.js';
 
 // HTML 저장 · JSON 백업 이벤트
@@ -31,13 +31,7 @@ export function bindBackupEvents() {
   document.getElementById('closeBackupBtn').addEventListener('click', () => document.getElementById('backupModal').classList.add('hidden'));
   document.getElementById('downloadBackupBtn').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `math-workspace-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast('JSON 백업 파일을 저장했습니다.');
+    saveBlob(`math-workspace-${new Date().toISOString().slice(0, 10)}.json`, blob);
   });
   document.getElementById('copyBackupBtn').addEventListener('click', () => {
     const ta = document.getElementById('backupJsonTextarea');
@@ -51,17 +45,23 @@ export function bindBackupEvents() {
       showToast('JSON 데이터를 복사했습니다.');
     }
   });
-  document.getElementById('importBackupBtn').addEventListener('click', async () => {
+  const importText = async (text, from) => {
     let parsed;
     try {
-      parsed = normalizeState(JSON.parse(document.getElementById('backupJsonTextarea').value));
+      const data = JSON.parse(text);
+      // 시험지 하나만 든 파일('보내기'로 받은 .exam.json 등)은 덮어쓰기 대상이 아니다
+      if (data && !Array.isArray(data.exams) && (data._kind === 'math-exam' || Array.isArray(data.questions))) {
+        showToast("시험지 하나짜리 파일입니다. 대시보드의 '붙여넣기'에서 파일 열기로 추가하세요.");
+        return;
+      }
+      parsed = normalizeState(data);
     } catch (e) {
       showToast('유효한 워크스페이스 JSON이 아닙니다' + (e instanceof SyntaxError ? '.' : `: ${e.message}`));
       return;
     }
     const yes = await confirmDialog({
       title: '작업 공간 전체를 덮어쓸까요?',
-      message: `지금 있는 시험지 ${appState.exams.length}개가 붙여 넣은 JSON(시험지 ${parsed.exams.length}개)으로 바뀌며 되돌릴 수 없습니다.\n필요하면 먼저 'JSON 파일 저장'으로 백업해 두세요.`,
+      message: `지금 있는 시험지 ${appState.exams.length}개가 ${from}(시험지 ${parsed.exams.length}개)으로 바뀌며 되돌릴 수 없습니다.\n필요하면 먼저 'JSON 파일 저장'으로 백업해 두세요.\n덮어쓰지 않고 시험지만 더하려면 대시보드의 '붙여넣기'를 쓰세요.`,
       okText: '덮어쓰기'
     });
     if (!yes) return;
@@ -73,5 +73,21 @@ export function bindBackupEvents() {
     renderDashboard();
     document.getElementById('backupModal').classList.add('hidden');
     showToast('로컬 DB에 JSON을 반영했습니다.');
+  };
+  document
+    .getElementById('importBackupBtn')
+    .addEventListener('click', () => importText(document.getElementById('backupJsonTextarea').value, '붙여 넣은 JSON'));
+  document.getElementById('backupFileInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    let text;
+    try {
+      text = await file.text();
+    } catch (err) {
+      showToast('파일을 읽지 못했습니다.');
+      return;
+    }
+    importText(text, `'${file.name}' 파일 내용`);
   });
 }

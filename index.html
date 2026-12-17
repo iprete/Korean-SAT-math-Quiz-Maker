@@ -561,6 +561,10 @@
         <button id="copyBackupBtn" class="flex-1 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold flex items-center justify-center gap-1.5">
           <i data-lucide="copy" class="w-4 h-4"></i> 클립보드 복사
         </button>
+        <label class="flex-1 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="file-code" class="w-4 h-4"></i> JSON 파일 불러오기
+          <input id="backupFileInput" type="file" accept=".json,application/json,text/plain" class="hidden" />
+        </label>
       </div>
       <textarea id="backupJsonTextarea" rows="8" class="w-full text-[11px] font-mono border border-slate-200 rounded-xl p-2.5 bg-slate-50" placeholder="여기에 JSON 데이터를 붙여넣고 불러오기를 누르세요."></textarea>
       <div class="flex justify-end gap-2">
