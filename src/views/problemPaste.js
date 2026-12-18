@@ -62,11 +62,16 @@ function renderList() {
             q.rubric ? '채점기준 ✓' : '',
             q.answer ? `정답 ${q.answer.length > 14 ? '✓' : escapeHtml(q.answer)}` : ''
           ].filter(Boolean);
-          return `<div class="rounded-xl border ${p.warnings.length || p.figure ? 'border-amber-300 bg-amber-50/60' : 'border-slate-200 bg-white'} px-3 py-2">
+          return `<div class="rounded-xl border ${p.warnings.length || p.figures.length ? 'border-amber-300 bg-amber-50/60' : 'border-slate-200 bg-white'} px-3 py-2">
             <div class="flex flex-wrap items-center gap-1.5 font-semibold text-slate-800"><span>${i + 1}.</span>${tags.map((t) => `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${t}</span>`).join('')}${q.source ? `<span class="text-slate-400 font-normal truncate">${escapeHtml(q.source)}</span>` : ''}</div>
             <div class="pp-stem mt-1 text-slate-700 line-clamp-2" data-i="${i}"></div>
             ${p.warnings.length ? `<div class="mt-1 text-amber-700">확인: ${escapeHtml(p.warnings.join(', '))}</div>` : ''}
-            ${p.figure ? `<div class="mt-1 text-amber-700">그림 필요: ${escapeHtml(p.figure)} (편집기에서 문제 이미지로 넣어 주세요)</div>` : ''}
+            ${p.figures
+              .map(
+                (f) =>
+                  `<div class="mt-1 text-amber-700">그림 필요${f.label ? ` · 해설 ${f.label} 자리` : f.where === 'stem' ? ' · 문제' : ''}: ${escapeHtml(f.desc || '설명 없음')}</div>`
+              )
+              .join('')}
           </div>`;
         })
         .join('');
@@ -97,8 +102,10 @@ function finish(ex, firstId, n) {
   saveState();
   close();
   renderEditor();
-  const figs = parsed.filter((p) => p.figure).length;
-  showToast(`${n}개 문항을 넣었습니다.` + (figs ? ` 그림이 필요한 문항 ${figs}개는 이미지를 넣어 주세요.` : ''));
+  const figs = parsed.reduce((a, p) => a + p.figures.length, 0);
+  showToast(
+    `${n}개 문항을 넣었습니다.` + (figs ? ` 필요한 그림 ${figs}개는 직접 올려 주세요 (해설 그림은 [그림] 자리에 들어갑니다).` : '')
+  );
 }
 
 export function bindProblemPasteEvents() {
@@ -155,6 +162,7 @@ export function bindProblemPasteEvents() {
     q.id = cur.id;
     if (cur.stemImage) q.stemImage = cur.stemImage;
     if (cur.diagram) q.diagram = cur.diagram;
+    if (cur.diagrams) q.diagrams = cur.diagrams;
     if (cur.pageBreak) q.pageBreak = cur.pageBreak;
     ex.questions[ex.questions.indexOf(cur)] = q;
     finish(ex, q.id, 1);

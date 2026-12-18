@@ -1,3 +1,5 @@
+import { figLabel, getDiagrams, setDiagrams, usedFigures } from '../figures.js';
+import { renderSolutionWithFigures } from '../math/figureRender.js';
 import { FONT_PRESETS, createEssayQuestion, essayLabels, getExamFontClass, parseRubric, rubricSum } from '../config.js';
 import { renderIcons } from '../icons.js';
 import { renderMathInElementSafe, schedulePreview } from '../math/render.js';
@@ -60,6 +62,33 @@ function renderRubricPreview(q) {
   const badge = document.getElementById('rubricSumBadge');
   badge.textContent = rows.length ? `기준 합 ${sum}점 / 배점 ${pts}점` : '';
   badge.className = `text-[11px] px-2 py-0.5 rounded-lg font-semibold ${!rows.length ? '' : sum === pts ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`;
+}
+
+// 해설 그림 목록 (그림마다 번호 · 자리 표시 여부 · 자리에 넣기 · 삭제)
+function renderDiagramList(q) {
+  const list = getDiagrams(q);
+  const wrap = document.getElementById('diagramPreviewWrap');
+  wrap.classList.toggle('hidden', !list.length);
+  const used = usedFigures(q.solution);
+  document.getElementById('diagramList').innerHTML = list
+    .map(
+      (src, i) => `
+      <div class="relative rounded-xl border ${used.has(i) ? 'border-emerald-300' : 'border-slate-200'} bg-slate-50 p-1.5 space-y-1">
+        <img src="${escapeHtml(src)}" alt="해설 그림 ${i + 1}" class="h-24 w-full object-contain rounded-lg bg-white" />
+        <div class="flex items-center justify-between gap-1 text-[11px]">
+          <span class="font-mono font-semibold ${used.has(i) ? 'text-emerald-800' : 'text-slate-500'}" title="${used.has(i) ? '해설 안에 자리가 있습니다' : '자리 표시가 없어 해설 맨 위에 놓입니다'}">${figLabel(i)}</span>
+          <span class="flex gap-1">
+            <button data-fig-insert="${i}" class="px-1.5 py-0.5 rounded-md bg-white border border-slate-200 hover:bg-slate-100 font-semibold text-slate-700">자리에 넣기</button>
+            <button data-fig-del="${i}" class="px-1.5 py-0.5 rounded-md bg-white border border-slate-200 hover:bg-rose-50 text-rose-600" title="그림 삭제">✕</button>
+          </span>
+        </div>
+      </div>`
+    )
+    .join('');
+}
+
+function refreshSolutionPreview(q, live = false) {
+  renderSolutionWithFigures(document.getElementById('qSolutionPreview'), q.solution, getDiagrams(q), live);
 }
 
 export function renderEditor() {
@@ -176,7 +205,7 @@ export function renderEditor() {
     el.classList.add(fontCls);
   });
   renderMathInElementSafe(document.getElementById('qStemPreview'), q.stem);
-  renderMathInElementSafe(document.getElementById('qSolutionPreview'), q.solution);
+  refreshSolutionPreview(q);
 
   const mcCard = document.getElementById('mcChoicesCard');
   const saCard = document.getElementById('saAnswerCard');
@@ -252,13 +281,7 @@ export function renderEditor() {
     document.getElementById('qSaAnswerInput').value = q.answer || '';
   }
 
-  const dWrap = document.getElementById('diagramPreviewWrap');
-  if (q.diagram) {
-    dWrap.classList.remove('hidden');
-    document.getElementById('diagramPreviewImg').src = q.diagram;
-  } else {
-    dWrap.classList.add('hidden');
-  }
+  renderDiagramList(q);
 
   renderIcons(document.getElementById('editorView'));
 }
@@ -524,35 +547,81 @@ export function bindEditorEvents() {
     }
   });
 
+  let solPreviewTimer = 0;
   document.getElementById('qSolutionInput').addEventListener('input', (e) => {
     const q = getActiveQuestion();
     if (!q) return;
     q.solution = e.target.value;
-    schedulePreview(document.getElementById('qSolutionPreview'), q.solution);
+    clearTimeout(solPreviewTimer);
+    solPreviewTimer = setTimeout(() => {
+      if (getActiveQuestion() !== q) return;
+      refreshSolutionPreview(q, true);
+      renderDiagramList(q);
+    }, 120);
     saveState();
   });
 
-  document.getElementById('qDiagramUpload').addEventListener('change', (e) => {
-    const file = e.target.files[0];
+  document.getElementById('qDiagramUpload').addEventListener('change', async (e) => {
+    const files = [...e.target.files];
     const q = getActiveQuestion();
     e.target.value = '';
-    if (!file || !q) return;
-    readImageFile(file)
-      .then((dataUrl) => {
-        q.diagram = dataUrl;
-        saveState();
-        renderEditor();
-        showToast('그래프 이미지를 추가했습니다.');
-      })
-      .catch(() => showToast('이미지를 읽지 못했습니다.'));
+    if (!files.length || !q) return;
+    const added = [];
+    for (const f of files) {
+      try {
+        added.push(await readImageFile(f));
+      } catch (err) {}
+    }
+    if (!added.length) return showToast('이미지를 읽지 못했습니다.');
+    if (getActiveQuestion() !== q) return;
+    const before = getDiagrams(q).length;
+    setDiagrams(q, [...getDiagrams(q), ...added]);
+    saveState();
+    renderEditor();
+    const labels = added.map((_, k) => figLabel(before + k)).join(', ');
+    showToast(`그림 ${added.length}장을 추가했습니다 (${labels}). 해설 안에 ${labels} 를 적으면 그 자리에 들어갑니다.`);
   });
 
-  document.getElementById('removeDiagramBtn').addEventListener('click', () => {
+  // 그림 목록: 자리에 넣기 (해설 커서 위치에 [그림N]) · 삭제 (뒤 그림 번호가 당겨지므로 해설의 표시도 맞춰 고침)
+  const solInput = document.getElementById('qSolutionInput');
+  let solCaret = null;
+  solInput.addEventListener('blur', () => (solCaret = [solInput.selectionStart, solInput.selectionEnd]));
+  document.getElementById('diagramList').addEventListener('click', async (e) => {
     const q = getActiveQuestion();
-    if (q) {
-      q.diagram = '';
-      saveState();
-      renderEditor();
+    if (!q) return;
+    const ins = e.target.closest('[data-fig-insert]');
+    if (ins) {
+      const tag = figLabel(Number(ins.dataset.figInsert));
+      const [a, b] = solCaret || [solInput.value.length, solInput.value.length];
+      const v = solInput.value;
+      const before = v.slice(0, a);
+      const piece = (before && !before.endsWith('\n') ? '\n' : '') + tag + '\n';
+      solInput.value = before + piece + v.slice(b).replace(/^\n/, '');
+      solCaret = [a + piece.length, a + piece.length];
+      solInput.dispatchEvent(new Event('input'));
+      solInput.focus();
+      solInput.setSelectionRange(solCaret[0], solCaret[0]);
+      return;
     }
+    const del = e.target.closest('[data-fig-del]');
+    if (!del) return;
+    const i = Number(del.dataset.figDel);
+    const yes = await confirmDialog({
+      title: `${figLabel(i)} 그림을 삭제할까요?`,
+      message: '해설 안의 이 그림 자리 표시도 함께 지워집니다.',
+      okText: '삭제'
+    });
+    if (!yes || getActiveQuestion() !== q) return;
+    const list = getDiagrams(q);
+    list.splice(i, 1);
+    setDiagrams(q, list);
+    // 지운 그림의 표시는 없애고, 뒤 그림들의 번호는 하나씩 당긴다
+    q.solution = (q.solution || '').replace(/\[그림\s*(\d*)\]\n?/g, (m, n) => {
+      const k = n ? Number(n) - 1 : 0;
+      if (k === i) return '';
+      return k > i ? figLabel(k - 1) + (m.endsWith('\n') ? '\n' : '') : m;
+    });
+    saveState();
+    renderEditor();
   });
 }

@@ -26,6 +26,14 @@ const HEADS = {
 const HEAD_RE = /^\s*(?:#{1,6}\s*)?(?:\*\*)?\[([^\]\n]{1,12})\](?:\*\*)?:?\s*(.*)$/;
 const CIRCLED = { '①': '1', '②': '2', '③': '3', '④': '4', '⑤': '5' };
 
+const FIG_TOKEN = '\u0001FIG';
+const FIG_TOKEN_RE = /\u0001FIG(\d+)/g;
+const dropFigTokens = (s) =>
+  (s || '')
+    .replace(/^[ \t]*\u0001FIG\d+[ \t]*\n?/gm, '')
+    .replace(FIG_TOKEN_RE, '')
+    .trim();
+
 function splitBlocks(text) {
   const blocks = [];
   let cur = null;
@@ -34,9 +42,32 @@ function splitBlocks(text) {
     .replace(/\r\n?/g, '\n')
     .split('\n')
     .filter((l) => !/^\s*```/.test(l)); // 코드 블록 울타리 제거
+  let figDescPending = null;
   for (const line of lines) {
     const m = line.match(HEAD_RE);
     const k = m && HEADS[m[1].replace(/\s+/g, '')];
+    if (k === 'figure') {
+      // [그림 필요] 는 그 한 줄만 그림 설명으로 쓰고, 지금 쓰던 항목(본문·해설 …)은 그대로 이어 간다.
+      // 쓰던 항목 안에는 그 자리를 표시해 두어 해설이면 [그림N] 으로 바꾼다.
+      if (!cur) {
+        cur = {};
+        blocks.push(cur);
+      }
+      const fig = { desc: (m[2] || '').trim(), where: key };
+      (cur.figures = cur.figures || []).push(fig);
+      if (key) cur[key].push(FIG_TOKEN + (cur.figures.length - 1));
+      figDescPending = fig.desc ? null : fig;
+      continue;
+    }
+    if (figDescPending && !k) {
+      // '[그림 필요]' 다음 줄에 설명을 쓴 경우
+      if (line.trim()) {
+        figDescPending.desc = line.trim();
+        figDescPending = null;
+      }
+      continue;
+    }
+    figDescPending = null;
     if (k) {
       // 같은 머리말이 다시 나오거나, 본문이 있는 문항 뒤에 출처·배점이 나오면 새 문항
       if (!cur || k in cur || ((k === 'source' || k === 'meta') && 'stem' in cur)) {
@@ -50,12 +81,13 @@ function splitBlocks(text) {
     }
   }
   return blocks.map((b) => {
-    const out = {};
+    const out = { figures: b.figures || [] };
     for (const [k, v] of Object.entries(b))
-      out[k] = v
-        .join('\n')
-        .replace(/^\s*\n|\n\s*$/g, '')
-        .trim();
+      if (k !== 'figures')
+        out[k] = v
+          .join('\n')
+          .replace(/^\s*\n|\n\s*$/g, '')
+          .trim();
     return out;
   });
 }
@@ -104,6 +136,17 @@ export function parseProblemText(text) {
   return splitBlocks(text || '')
     .filter((b) => b.stem || b.solution || b.choices)
     .map((b) => {
+      // 해설 안 그림 자리 → [그림], [그림2] … (편집기에서 그 번호의 그림을 올리면 그 자리에 들어감)
+      let solFig = 0;
+      const figures = b.figures.map((f) => ({ ...f }));
+      if (b.solution)
+        b.solution = b.solution.replace(FIG_TOKEN_RE, (_, n) => {
+          const label = solFig === 0 ? '[그림]' : `[그림${solFig + 1}]`;
+          figures[Number(n)].label = label;
+          solFig++;
+          return label;
+        });
+      for (const k of Object.keys(b)) if (k !== 'solution' && k !== 'figures') b[k] = dropFigTokens(b[k]);
       const meta = b.meta || '';
       const pts = meta.match(/(\d+)\s*점/);
       const isEssay = /논술|서술/.test(meta) || 'sub' in b || 'rubric' in b || 'rubricTitle' in b;
@@ -126,6 +169,6 @@ export function parseProblemText(text) {
       if (type === 'mc' && choices.length !== 5) warnings.push(`보기 ${choices.length}개`);
       if (type === 'mc' && !/^[1-5]$/.test(q.answer)) warnings.push('정답 번호 확인');
       if (!q.stem && !q.boxText) warnings.push('본문 없음');
-      return { q, figure: b.figure || '', isEssay, warnings };
+      return { q, figures, isEssay, warnings };
     });
 }

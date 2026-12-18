@@ -77,6 +77,7 @@ export function normalizeExam(ex) {
     STR_FIELDS.forEach((k) => {
       if (q[k] != null && typeof q[k] !== 'string') q[k] = String(q[k]);
     });
+    if (q.diagrams != null) q.diagrams = Array.isArray(q.diagrams) ? q.diagrams.filter((d) => typeof d === 'string' && d) : [];
     if (typeof q.stem !== 'string') q.stem = '';
     if (!Array.isArray(q.choices)) q.choices = ['', '', '', '', ''];
     q.choices = Array.from({ length: 5 }, (_, i) => (q.choices[i] == null ? '' : String(q.choices[i])));

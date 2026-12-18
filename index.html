@@ -293,7 +293,7 @@
                   <label class="cursor-pointer px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1">
                     <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
                     <span>그래프·이미지</span>
-                    <input id="qDiagramUpload" type="file" accept="image/*" class="hidden" />
+                    <input id="qDiagramUpload" type="file" accept="image/*" multiple class="hidden" />
                   </label>
                   <button data-target="qSolutionInput" class="open-math-btn px-2.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold flex items-center gap-1">
                     <i data-lucide="sigma" class="w-3.5 h-3.5"></i>
@@ -303,9 +303,9 @@
               </div>
               <textarea id="qSolutionInput" rows="7" class="w-full text-sm text-slate-800 border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-emerald-700 font-mono leading-relaxed" placeholder="풀이 과정을 입력하세요. 수식은 $...$ 또는 $$...$$ 로 감싸면 됩니다."></textarea>
 
-              <div id="diagramPreviewWrap" class="hidden relative rounded-xl border border-slate-200 p-2 bg-slate-50">
-                <img id="diagramPreviewImg" src="" alt="해설 그래프" class="max-h-52 mx-auto rounded-lg object-contain" />
-                <button id="removeDiagramBtn" class="absolute top-2 right-2 px-2 py-1 rounded-lg bg-slate-900/75 text-white text-[11px]">삭제</button>
+              <div id="diagramPreviewWrap" class="hidden space-y-2">
+                <p class="text-[11px] text-slate-500 leading-relaxed">해설 글 안에 <b>[그림]</b>, <b>[그림2]</b> … 를 적으면 그 자리에 그림이 들어갑니다. 자리를 정하지 않은 그림은 해설 맨 위에 놓입니다. 아래 <b>자리에 넣기</b>를 누르면 커서 위치에 표시가 들어갑니다.</p>
+                <div id="diagramList" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
               </div>
 
               <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">

@@ -1,5 +1,6 @@
 import { escapeHtml, safeImageSrc } from '../utils.js';
 import { NJE_THEMES, essayLabels, getExamFontClass } from '../config.js';
+import { FIG_LINE_RE, figIndex, getDiagrams, isolateFigures, usedFigures } from '../figures.js';
 import { fitMathOverflow } from '../math/fit.js';
 import { mathEscHtml, renderMathInElementSafe } from '../math/render.js';
 import { getActiveExam, saveState } from '../store.js';
@@ -622,22 +623,39 @@ export function renderPrintArea() {
             </div>
                             ${ex.questions
                               .map((q, i) =>
-                                splitSolLines(q.solution)
+                                splitSolLines(isolateFigures(q.solution))
                                   .map(
-                                    (ln, k) => `
+                                    (ln, k, arr) => `
               <div class="sol-item min-w-0 ${k === 0 ? 'sol-first' : ''}">
                 ${
                   k === 0
                     ? `
                   <div class="font-bold text-sm mb-1.5" style="color:${accent}">${qName(i)} 해설</div>
-                  ${q.diagram ? `<img src="${safeImageSrc(q.diagram)}" class="max-h-40 rounded border border-slate-200 my-1" alt="해설 그래프" />` : ''}
+                  ${(() => {
+                    // [그림N] 자리 표시가 없는 그림은 해설 맨 위에
+                    const used = usedFigures(q.solution);
+                    return getDiagrams(q)
+                      .filter((_, d) => !used.has(d))
+                      .map(
+                        (src) =>
+                          `<img src="${safeImageSrc(src)}" class="rounded border border-slate-200 my-1" style="max-height:190px;max-width:100%" alt="해설 그림" />`
+                      )
+                      .join('');
+                  })()}
                 `
                     : ''
                 }
                 ${
-                  ln.trim()
-                    ? `<div class="p-math text-sm leading-relaxed text-slate-700" data-raw="${encodeURIComponent(ln)}"></div>`
-                    : `<div style="height:12px"></div>`
+                  FIG_LINE_RE.test(ln)
+                    ? (() => {
+                        const src = getDiagrams(q)[figIndex(ln.match(FIG_LINE_RE)[1])];
+                        return src
+                          ? `<div class="my-1.5"><img src="${safeImageSrc(src)}" class="rounded border border-slate-200" style="max-height:190px;max-width:100%" alt="해설 그림" /></div>`
+                          : '';
+                      })()
+                    : ln.trim()
+                      ? `<div class="p-math text-sm leading-relaxed text-slate-700" data-raw="${encodeURIComponent(ln)}"></div>`
+                      : `<div style="height:12px"></div>`
                 }
               </div>
             `
