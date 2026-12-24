@@ -611,7 +611,7 @@ export function renderPrintArea() {
                   <div class="flex flex-wrap gap-2">
                     ${ex.questions
                       .map((q, i) => {
-                        const ansDisp = q.type === 'mc' ? symbols[Number(q.answer) - 1] || q.answer : q.answer;
+                        const ansDisp = q.type === 'mc' ? symbols[Number(q.answer) - 1] || q.answer || '미지정' : q.answer;
                         if (isEssay && !String(q.answer || '').trim()) return '';
                         return `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold">${qName(i)} ${isEssay ? `<span class="p-math" data-raw="${encodeURIComponent(ansDisp)}"></span>` : escapeHtml(ansDisp)}</span>`;
                       })

@@ -1,9 +1,9 @@
 import { DEFAULT_STATE } from './config.js';
+import { fillClassFromSource, normalizeDifficulty } from './classify.js';
+import { loadOldState, loadRecords, pendingOps, saveRecords, uid } from './db.js';
 import { showToast } from './utils.js';
 
-// ---------- 3. LOCAL STORAGE + INDEXEDDB PERSISTENCE ----------
-const DB_NAME = 'MathExamWorkspaceDB';
-const STORE_NAME = 'workspace';
+// ---------- 3. 상태와 저장 ----------
 export let appState = null;
 export let uiState = {
   dashTab: 'exams',
@@ -21,49 +21,22 @@ export let uiState = {
   newExamQpp: 2
 };
 
-function openIDB() {
-  return new Promise((resolve, reject) => {
-    if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = (e) => {
-      const db = e.target.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
-    };
-    req.onsuccess = () => {
-      const db = req.result;
-      db.onversionchange = () => {
-        db.close();
-        dbPromise = null;
-        dbInstance = null;
-      };
-      db.onclose = () => {
-        dbPromise = null;
-        dbInstance = null;
-      };
-      dbInstance = db;
-      resolve(db);
-    };
-    req.onerror = () => reject(req.error);
-  });
-}
-
-// 연결은 한 번만 열고 재사용한다 (예전에는 저장할 때마다 새로 열었음)
-let dbPromise = null;
-let dbInstance = null; // 열린 연결을 들고 있어야 pagehide 안에서 트랜잭션을 '동기적으로' 시작할 수 있다
-function getDB() {
-  if (!dbPromise)
-    dbPromise = openIDB().catch((err) => {
-      dbPromise = null;
-      throw err;
-    });
-  return dbPromise;
-}
-
 // 붙여 넣은 JSON(백업 복원·시험지 JSON 편집)을 앱이 다룰 수 있는 모양으로 맞춘다.
 // 쓸 수 없는 데이터면 이유를 담은 Error 를 던진다.
-const STR_FIELDS = ['source', 'stem', 'boxText', 'stemAfter', 'solution', 'stemImage', 'diagram', 'rubricTitle', 'rubric'];
-let uidSeq = 0;
-const uid = (p) => `${p}-${Date.now().toString(36)}${(uidSeq++).toString(36)}`;
+const STR_FIELDS = [
+  'source',
+  'stem',
+  'boxText',
+  'stemAfter',
+  'solution',
+  'stemImage',
+  'diagram',
+  'rubricTitle',
+  'rubric',
+  'subject',
+  'unit',
+  'difficulty'
+];
 export function normalizeExam(ex) {
   if (!ex || typeof ex !== 'object' || Array.isArray(ex)) throw new Error('시험지 데이터가 객체가 아닙니다.');
   if (!Array.isArray(ex.questions) || !ex.questions.length) throw new Error(`'${ex.title || ex.id || '이름 없음'}' 에 문항이 없습니다.`);
@@ -85,6 +58,8 @@ export function normalizeExam(ex) {
     if (q.points == null || isNaN(Number(q.points))) q.points = 3;
     if (q.type !== 'mc' && q.type !== 'sa') q.type = 'mc';
     if (q.sub != null) q.sub = !!q.sub;
+    if (q.difficulty) q.difficulty = normalizeDifficulty(q.difficulty);
+    fillClassFromSource(q);
     return q;
   });
   if (ex.essayPages != null)
@@ -107,95 +82,117 @@ export function normalizeState(s) {
   return s;
 }
 
-export async function loadState() {
-  let idbData = null,
-    lsData = null;
+// localStorage 에는 평소 아무것도 두지 않고, 두 경우에만 쓴다.
+//   JOURNAL_KEY  탭이 닫히거나 저장에 실패해 IndexedDB 에 못 들어갔을 수 있는 변경분
+//   LS_KEY       IndexedDB 를 못 쓰는 환경에서 쓰는 전체 상태 (예전 버전이 남긴 비상 사본도 같은 열쇠)
+const LS_KEY = 'math_exam_workspace_v3';
+const JOURNAL_KEY = 'math_exam_workspace_journal';
+const SAVE_DELAY = 400;
+let dbUsable = true;
+let saveTimer = null;
+let saveDirty = false;
+let journalLeft = false;
+let migrating = false;
+
+function readLocal(key) {
   try {
-    const db = await getDB();
-    const data = await new Promise((res, rej) => {
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const r = tx.objectStore(STORE_NAME).get('state_v3');
-      r.onsuccess = () => res(r.result);
-      r.onerror = () => rej(r.error);
-    });
-    if (data && data.exams) idbData = data;
-  } catch (e) {}
-  try {
-    const ls = localStorage.getItem('math_exam_workspace_v3');
-    if (ls) lsData = JSON.parse(ls);
-  } catch (e) {}
-  // 탭을 닫기 직전 localStorage 에 남긴 비상 사본이 더 최신이면 그것을 쓴다
-  if (lsData && lsData.exams && (!idbData || (lsData._savedAt || 0) > (idbData._savedAt || 0))) {
-    if (idbData) saveState(); // IndexedDB 도 최신으로 맞춤
-    return lsData;
+    return JSON.parse(localStorage.getItem(key));
+  } catch (e) {
+    return null;
   }
-  if (idbData) return idbData;
+}
+function removeLocal(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch (e) {}
+}
+
+export async function loadState() {
+  const full = readLocal(LS_KEY);
+  const fullState = full && full.exams ? full : null;
+  try {
+    const journal = readLocal(JOURNAL_KEY);
+    const state = await loadRecords(journal);
+    if (journal) removeLocal(JOURNAL_KEY);
+    if (state && state.exams.length) return state;
+
+    // 새 저장소가 비어 있으면 예전 저장소(전체가 한 덩어리)에서 옮겨 온다. 예전 저장소는 지우지 않는다.
+    const old = await loadOldState();
+    // 탭을 닫기 직전 localStorage 에 남긴 비상 사본이 더 최신이면 그것을 쓴다
+    const source = fullState && (!old || (fullState._savedAt || 0) > (old._savedAt || 0)) ? fullState : old;
+    if (source) {
+      source.exams.forEach((ex) => ex.questions.forEach(fillClassFromSource));
+      migrating = true;
+      saveState();
+      return source;
+    }
+  } catch (e) {
+    // 저장소를 읽지 못했다. 있는 데이터를 기본 예시로 덮어쓰지 않도록 이번에는 IndexedDB 에 쓰지 않는다.
+    console.error(e);
+    dbUsable = false;
+    showToast('저장된 데이터를 읽지 못했습니다. 새로고침해 보세요.');
+    if (fullState) return fullState;
+  }
   return JSON.parse(JSON.stringify(DEFAULT_STATE));
 }
 
-// 저장은 입력이 멈춘 뒤 한 번만 (디바운스). 예전에는 키 입력마다
-// 전체 상태(이미지 base64 포함)를 JSON.stringify 해서 localStorage 에 썼다.
-const LS_KEY = 'math_exam_workspace_v3';
-const SAVE_DELAY = 400;
-let saveTimer = null;
-let saveDirty = false;
-let saveInFlight = false;
-let lsCleared = false;
-
+// 저장은 입력이 멈춘 뒤 한 번만 (디바운스)
 export function saveState() {
   saveDirty = true;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(flushSave, SAVE_DELAY);
 }
 
+function writeJournal(ops) {
+  try {
+    localStorage.setItem(JOURNAL_KEY, JSON.stringify({ savedAt: appState._savedAt, ops }));
+    journalLeft = true;
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+const STORAGE_FULL = '저장 공간이 부족합니다. 이미지 수를 줄이거나 JSON 백업을 받아 두세요.';
+
 async function flushSave() {
   clearTimeout(saveTimer);
   saveTimer = null;
   if (!saveDirty) return;
   saveDirty = false;
-  saveInFlight = true;
   appState._savedAt = Date.now();
-  try {
-    // 이미 열린 연결이 있으면 await 없이 곧바로 트랜잭션을 연다 (탭 닫힘 직전에도 기록되도록)
-    const db = dbInstance || (await getDB());
-    await new Promise((res, rej) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).put(appState, 'state_v3');
-      tx.oncomplete = () => res();
-      tx.onerror = () => rej(tx.error);
-      tx.onabort = () => rej(tx.error);
-    });
-    // IndexedDB 가 정상이면 localStorage 사본은 필요 없다 (오래된 사본이 대신 읽히는 것 방지)
-    saveInFlight = false;
-    if (!lsCleared) {
-      lsCleared = true;
-      try {
-        localStorage.removeItem(LS_KEY);
-      } catch (e) {}
+  if (!dbUsable) {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(appState));
+    } catch (e) {
+      showToast(STORAGE_FULL);
     }
     return;
-  } catch (e) {}
-  saveInFlight = false;
-  // IndexedDB 를 못 쓰는 환경에서만 localStorage 로 대체 저장
+  }
   try {
-    localStorage.setItem(LS_KEY, JSON.stringify(appState));
+    await saveRecords(appState);
+    if (migrating) {
+      migrating = false;
+      removeLocal(LS_KEY);
+    }
+    if (journalLeft && !saveDirty && !pendingOps().length) {
+      journalLeft = false;
+      removeLocal(JOURNAL_KEY);
+    }
   } catch (e) {
-    showToast('저장 공간이 부족합니다. 이미지 수를 줄이거나 JSON 백업을 받아 두세요.');
+    console.error(e);
+    saveDirty = true; // 다음 저장 때(또는 탭을 숨길 때) 다시 시도
+    if (!e.ops || !writeJournal(e.ops)) showToast(STORAGE_FULL);
   }
 }
 
 // 탭을 닫거나 숨길 때 대기 중인 저장을 즉시 처리.
 // 페이지가 사라지면 진행 중인 IndexedDB 트랜잭션이 취소될 수 있으므로,
-// 저장할 게 남아 있을 때만 localStorage 에 한 번 동기 기록해 둔다 (다음 로드 때 더 최신 쪽 사용).
+// 아직 끝나지 않은 변경분만 localStorage 에 동기 기록해 둔다 (다음 로드 때 DB 보다 새것이면 반영).
 window.addEventListener('pagehide', () => {
-  if (!saveDirty && !saveInFlight) return;
-  const wasDirty = saveDirty;
   flushSave();
-  try {
-    if (!wasDirty) appState._savedAt = Date.now();
-    localStorage.setItem(LS_KEY, JSON.stringify(appState));
-    lsCleared = false;
-  } catch (e) {}
+  const ops = pendingOps();
+  if (ops.length) writeJournal(ops);
 });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') flushSave();

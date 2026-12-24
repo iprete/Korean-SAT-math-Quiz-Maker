@@ -1,3 +1,4 @@
+import { classLabel } from '../classify.js';
 import { NJE_THEMES } from '../config.js';
 import { renderIcons } from '../icons.js';
 import { renderMathInElementSafe } from '../math/render.js';
@@ -123,7 +124,7 @@ function renderQuestionBank() {
   const rows = [];
   appState.exams.forEach((ex) => {
     ex.questions.forEach((q, idx) => {
-      const hay = (q.stem + ' ' + q.source + ' ' + ex.title).toLowerCase();
+      const hay = [q.stem, q.source, classLabel(q), ex.title].join(' ').toLowerCase();
       if (!bq || hay.includes(bq)) rows.push({ ex, q, num: idx + 1 });
     });
   });
@@ -136,7 +137,7 @@ function renderQuestionBank() {
         <span class="font-semibold text-emerald-800">${escapeHtml(ex.title)} · ${num}번 (${escapeHtml(q.points)}점)</span>
         <button data-exam-id="${escapeHtml(ex.id)}" data-q-id="${escapeHtml(q.id)}" class="bank-jump-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">열기</button>
       </div>
-      <div class="text-xs text-slate-400 truncate">${escapeHtml(q.source || '출처 없음')}</div>
+      <div class="text-xs text-slate-400 truncate">${escapeHtml([classLabel(q) || '분류 없음', q.source || '출처 없음'].join(' | '))}</div>
       <div class="bank-stem text-sm text-slate-900 line-clamp-3" data-raw="${encodeURIComponent(q.stem)}"></div>
     </div>
   `

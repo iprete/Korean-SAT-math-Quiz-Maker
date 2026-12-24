@@ -190,6 +190,9 @@ export const MOCK_2028_BLUEPRINT = [
   { points: 4, type: 'sa' } // 26~30
 ];
 
+// 5지선다인데 정답 번호가 정해지지 않은 문항
+export const needsAnswer = (q) => q.type === 'mc' && !/^[1-5]$/.test(String(q.answer ?? ''));
+
 export function createMockQuestionSlot(idx, bp) {
   const num = idx + 1;
   return {
