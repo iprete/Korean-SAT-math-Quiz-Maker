@@ -1,10 +1,14 @@
 // AI 규칙 형식([출처/단원] [배점/유형] [문제 본문] [보기] [정답] [해설] [채점 기준] …)으로 쓴 글을 문항 데이터로 바꾼다.
 // 문항 여러 개를 이어 붙여도 된다 (같은 머리말이 다시 나오면 새 문항).
 
+import { classFromSource, normalizeDifficulty, normalizeSubject } from './classify.js';
+
 const HEADS = {
   '출처/단원': 'source',
   출처: 'source',
-  단원: 'source',
+  과목: 'subject',
+  단원: 'unit',
+  난이도: 'difficulty',
   '배점/유형': 'meta',
   배점: 'meta',
   유형: 'meta',
@@ -22,6 +26,8 @@ const HEADS = {
   채점기준: 'rubric',
   그림필요: 'figure'
 };
+// 문항의 맨 앞에 오는 머리말
+const LEAD_KEYS = new Set(['source', 'subject', 'unit', 'difficulty', 'meta']);
 // 줄 맨 앞의 [머리말] (마크다운 굵게·제목 표시가 붙어 있어도 됨). [박스]·[네모] 같은 본문 기호는 HEADS 에 없으므로 머리말이 아니다.
 const HEAD_RE = /^\s*(?:#{1,6}\s*)?(?:\*\*)?\[([^\]\n]{1,12})\](?:\*\*)?:?\s*(.*)$/;
 const CIRCLED = { '①': '1', '②': '2', '③': '3', '④': '4', '⑤': '5' };
@@ -69,8 +75,8 @@ function splitBlocks(text) {
     }
     figDescPending = null;
     if (k) {
-      // 같은 머리말이 다시 나오거나, 본문이 있는 문항 뒤에 출처·배점이 나오면 새 문항
-      if (!cur || k in cur || ((k === 'source' || k === 'meta') && 'stem' in cur)) {
+      // 같은 머리말이 다시 나오거나, 본문이 있는 문항 뒤에 출처·분류·배점이 나오면 새 문항
+      if (!cur || k in cur || (LEAD_KEYS.has(k) && 'stem' in cur)) {
         cur = {};
         blocks.push(cur);
       }
@@ -108,6 +114,20 @@ function parseChoices(raw) {
       .filter(Boolean);
   }
   return lines;
+}
+
+// 5지선다 정답 번호: '3', '③', '3번', '(3)', '**3**', '③ $15$' 를 읽는다.
+// 번호가 둘 이상이거나 번호인지 값인지 알 수 없으면 '' (짐작하지 않음)
+function choiceAnswer(a) {
+  const s = (a || '')
+    .split('\n')[0]
+    .replace(/\*\*/g, '')
+    .replace(/^\s*\((?:5지선다|단답형)[^)]*\)\s*/, '')
+    .trim();
+  const circled = [...s.matchAll(/[①②③④⑤]/g)].map((m) => CIRCLED[m[0]]);
+  if (circled.length) return circled.length === 1 && CIRCLED[s[0]] ? circled[0] : '';
+  const m = s.match(/^(?:\$\s*([1-5])\s*\$|\(\s*([1-5])\s*\)|([1-5])\s*(?:번|[.)])?)$/);
+  return m ? m[1] || m[2] || m[3] : '';
 }
 
 function plainAnswer(a) {
@@ -152,12 +172,19 @@ export function parseProblemText(text) {
       const isEssay = /논술|서술/.test(meta) || 'sub' in b || 'rubric' in b || 'rubricTitle' in b;
       const choices = b.choices ? parseChoices(stripGuide(b.choices)) : [];
       let type = /5지|오지|선다|객관/.test(meta) ? 'mc' : /단답|주관/.test(meta) || isEssay ? 'sa' : choices.length >= 2 ? 'mc' : 'sa';
+      // 과목·단원 칸이 없으면 '수학Ⅱ · 미분' 처럼 쓴 출처에서 읽고, 출처가 없으면 과목·단원을 출처로 쓴다 (N제 인쇄에 나오는 글)
+      const fromSource = classFromSource(b.source) || { subject: '', unit: '' };
+      const subject = b.subject ? normalizeSubject(b.subject) : fromSource.subject;
+      const unit = b.unit || fromSource.unit;
       const q = {
-        source: b.source || '',
+        source: b.source || [subject, unit].filter(Boolean).join(' · '),
+        subject,
+        unit,
+        difficulty: normalizeDifficulty(b.difficulty),
         type,
         ...splitBox(b.stem || ''),
         choices: Array.from({ length: 5 }, (_, i) => choices[i] || ''),
-        answer: isEssay ? stripGuide(b.answer || '') : plainAnswer(b.answer),
+        answer: isEssay ? stripGuide(b.answer || '') : type === 'mc' ? choiceAnswer(b.answer) : plainAnswer(b.answer),
         solution: b.solution || ''
       };
       if (pts) q.points = Number(pts[1]);
@@ -167,7 +194,8 @@ export function parseProblemText(text) {
       if ('rubric' in b) q.rubric = b.rubric;
       const warnings = [];
       if (type === 'mc' && choices.length !== 5) warnings.push(`보기 ${choices.length}개`);
-      if (type === 'mc' && !/^[1-5]$/.test(q.answer)) warnings.push('정답 번호 확인');
+      if (type === 'mc' && !q.answer) warnings.push(`정답 번호를 읽지 못함${b.answer ? ` (${b.answer.split('\n')[0].slice(0, 20)})` : ''}`);
+      if (b.difficulty && !q.difficulty) warnings.push(`난이도를 읽지 못함 (${b.difficulty.slice(0, 10)})`);
       if (!q.stem && !q.boxText) warnings.push('본문 없음');
       return { q, figures, isEssay, warnings };
     });

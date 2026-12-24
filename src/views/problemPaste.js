@@ -1,4 +1,5 @@
-import { createEssayQuestion } from '../config.js';
+import { classLabel } from '../classify.js';
+import { createEssayQuestion, needsAnswer } from '../config.js';
 import { renderIcons } from '../icons.js';
 import { renderMathInElementSafe } from '../math/render.js';
 import { parseProblemText } from '../problemParse.js';
@@ -21,7 +22,7 @@ function baseQuestion(ex) {
     boxText: '',
     stemAfter: '',
     choices: ['', '', '', '', ''],
-    answer: '1',
+    answer: '',
     solution: '',
     diagram: ''
   };
@@ -30,7 +31,6 @@ function baseQuestion(ex) {
 function toQuestion(ex, p) {
   const q = { ...baseQuestion(ex), ...p.q };
   if (ex.mode === 'essay') q.type = 'sa';
-  else if (q.type === 'mc' && !/^[1-5]$/.test(q.answer)) q.answer = '1';
   return q;
 }
 
@@ -58,6 +58,7 @@ function renderList() {
           const tags = [
             q.points != null ? `${q.points}점` : '',
             kind,
+            escapeHtml(classLabel(q)),
             q.sub ? '하위 문항' : '',
             q.rubric ? '채점기준 ✓' : '',
             q.answer ? `정답 ${q.answer.length > 14 ? '✓' : escapeHtml(q.answer)}` : ''
@@ -95,16 +96,20 @@ function open() {
 }
 const close = () => $('pasteProblemModal').classList.add('hidden');
 
-function finish(ex, firstId, n) {
+function finish(ex, qs) {
+  const n = qs.length;
   ex.updatedAt = new Date().toISOString().slice(0, 10);
-  uiState.activeQuestionId = firstId;
+  uiState.activeQuestionId = qs[0].id;
   uiState.mobilePane = 'problem';
   saveState();
   close();
   renderEditor();
   const figs = parsed.reduce((a, p) => a + p.figures.length, 0);
+  const noAnswer = qs.filter(needsAnswer).length;
   showToast(
-    `${n}개 문항을 넣었습니다.` + (figs ? ` 필요한 그림 ${figs}개는 직접 올려 주세요 (해설 그림은 [그림] 자리에 들어갑니다).` : '')
+    `${n}개 문항을 넣었습니다.` +
+      (noAnswer ? ` 정답을 읽지 못한 ${noAnswer}개는 정답 번호를 직접 골라 주세요.` : '') +
+      (figs ? ` 필요한 그림 ${figs}개는 직접 올려 주세요 (해설 그림은 [그림] 자리에 들어갑니다).` : '')
   );
 }
 
@@ -141,7 +146,7 @@ export function bindProblemPasteEvents() {
       qs[0].id = cur.id;
       ex.questions.splice(idx, 1, ...qs);
     } else ex.questions.splice(idx + 1, 0, ...qs);
-    finish(ex, qs[0].id, qs.length);
+    finish(ex, qs);
   });
 
   $('pasteProblemReplaceBtn').addEventListener('click', async () => {
@@ -163,8 +168,10 @@ export function bindProblemPasteEvents() {
     if (cur.stemImage) q.stemImage = cur.stemImage;
     if (cur.diagram) q.diagram = cur.diagram;
     if (cur.diagrams) q.diagrams = cur.diagrams;
+    // 붙여넣은 글에 분류가 없으면 지금 분류를 남긴다
+    for (const k of ['subject', 'unit', 'difficulty']) if (!q[k] && cur[k]) q[k] = cur[k];
     if (cur.pageBreak) q.pageBreak = cur.pageBreak;
     ex.questions[ex.questions.indexOf(cur)] = q;
-    finish(ex, q.id, 1);
+    finish(ex, [q]);
   });
 }

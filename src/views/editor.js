@@ -1,9 +1,10 @@
 import { figLabel, getDiagrams, setDiagrams, usedFigures } from '../figures.js';
 import { renderSolutionWithFigures } from '../math/figureRender.js';
-import { FONT_PRESETS, createEssayQuestion, essayLabels, getExamFontClass, parseRubric, rubricSum } from '../config.js';
+import { DIFFICULTIES, SUBJECTS, normalizeSubject } from '../classify.js';
+import { FONT_PRESETS, createEssayQuestion, needsAnswer, essayLabels, getExamFontClass, parseRubric, rubricSum } from '../config.js';
 import { renderIcons } from '../icons.js';
 import { renderMathInElementSafe, schedulePreview } from '../math/render.js';
-import { getActiveExam, getActiveQuestion, saveState, uiState } from '../store.js';
+import { appState, getActiveExam, getActiveQuestion, saveState, uiState } from '../store.js';
 import { confirmDialog, escapeHtml, readImageFile, showToast } from '../utils.js';
 import { renderDashboard } from './dashboard.js';
 import { openMathModal } from './mathModal.js';
@@ -87,6 +88,24 @@ function renderDiagramList(q) {
     .join('');
 }
 
+const MISSING_BADGE = '<span class="no-ans text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">정답 없음</span>';
+
+function renderAnswerHint(q) {
+  const el = document.getElementById('mcAnswerHint');
+  const missing = needsAnswer(q);
+  el.textContent = missing ? '정답이 없습니다. 번호를 눌러 지정하세요' : '번호를 눌러 정답 지정';
+  el.className = `text-[11px] ${missing ? 'text-amber-700 font-semibold' : 'text-slate-400'}`;
+}
+
+const options = (list) => list.map((v) => `<option value="${escapeHtml(v)}"></option>`).join('');
+
+// 단원 자동 완성: 지금까지 쓴 단원 중 같은 과목의 것 (과목이 비어 있으면 전부)
+function renderUnitOptions(q) {
+  const units = new Set();
+  for (const ex of appState.exams) for (const x of ex.questions) if (x.unit && (!q.subject || x.subject === q.subject)) units.add(x.unit);
+  document.getElementById('unitOptions').innerHTML = options([...units].sort());
+}
+
 function refreshSolutionPreview(q, live = false) {
   renderSolutionWithFigures(document.getElementById('qSolutionPreview'), q.solution, getDiagrams(q), live);
 }
@@ -124,7 +143,8 @@ export function renderEditor() {
       <button data-q-id="${escapeHtml(q.id)}" class="outline-item w-full text-left px-3 py-2.5 rounded-xl text-xs transition-colors ${active ? 'bg-emerald-50 border border-emerald-200 text-emerald-950 font-semibold' : 'hover:bg-slate-50 text-slate-700'}">
         <div class="flex items-center justify-between">
           <span class="${isEssay && q.sub && idx > 0 ? 'pl-3' : ''}">${isEssay ? `[${labels[idx]}]` : `${idx + 1}번 (${q.type === 'sa' ? '단답' : '객관'})`}</span>
-          ${isEssay && !(Number(q.points) > 0) ? '' : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(q.points)}점</span>`}
+          <span class="flex items-center gap-1">${!isEssay && q.stem.trim() && needsAnswer(q) ? MISSING_BADGE : ''}
+          ${isEssay && !(Number(q.points) > 0) ? '' : `<span class="q-pts text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(q.points)}점</span>`}</span>
         </div>
         <div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(previewText)}</div>
       </button>`;
@@ -161,6 +181,10 @@ export function renderEditor() {
   qBreakEl.querySelector('option[value="col"]').hidden = isEssay;
   qBreakEl.value = isEssay && q.pageBreak === 'col' ? 'auto' : q.pageBreak || 'auto';
   document.getElementById('qSourceInput').value = q.source || '';
+  document.getElementById('qSubjectInput').value = q.subject || '';
+  document.getElementById('qUnitInput').value = q.unit || '';
+  document.getElementById('qDifficultySelect').value = q.difficulty || '';
+  renderUnitOptions(q);
   document.getElementById('qStemInput').value = q.stem || '';
   document.getElementById('qBoxInput').value = q.boxText || '';
   document.getElementById('qStemAfterInput').value = q.stemAfter || '';
@@ -211,6 +235,7 @@ export function renderEditor() {
   const saCard = document.getElementById('saAnswerCard');
   if (q.type === 'mc') {
     mcCard.classList.remove('hidden');
+    renderAnswerHint(q);
     saCard.classList.add('hidden');
     const symbols = ['①', '②', '③', '④', '⑤'];
     const list = document.getElementById('choicesEditorList');
@@ -233,6 +258,8 @@ export function renderEditor() {
         q.answer = b.dataset.ans;
         ex.updatedAt = new Date().toISOString().slice(0, 10);
         saveState();
+        renderAnswerHint(q);
+        document.querySelector(`.outline-item[data-q-id="${CSS.escape(q.id)}"] .no-ans`)?.remove();
         // 편집기 전체를 다시 그리지 않고 정답 버튼 색만 바꾼다
         list.querySelectorAll('.set-ans-btn').forEach((o) => {
           const on = o.dataset.ans === q.answer;
@@ -408,7 +435,7 @@ export function bindEditorEvents() {
     saveState();
     if (getActiveExam()?.mode === 'essay') renderRubricPreview(q);
     // 목록의 배점 표시만 갱신 (입력 중 포커스 유지)
-    const item = document.querySelector(`.outline-item[data-q-id="${CSS.escape(q.id)}"] .rounded`);
+    const item = document.querySelector(`.outline-item[data-q-id="${CSS.escape(q.id)}"] .q-pts`);
     if (item) item.textContent = `${v}점`;
   });
   document.getElementById('qPointsInput').addEventListener('change', () => renderEditor());
@@ -448,6 +475,27 @@ export function bindEditorEvents() {
       q.source = e.target.value;
       saveState();
     }
+  });
+  document.getElementById('subjectOptions').innerHTML = options(SUBJECTS);
+  document.getElementById('qDifficultySelect').innerHTML =
+    '<option value="">미지정</option>' + DIFFICULTIES.map((d) => `<option value="${d}">${d}</option>`).join('');
+  const bindClassField = (id, key) =>
+    document.getElementById(id).addEventListener('input', (e) => {
+      const q = getActiveQuestion();
+      if (!q) return;
+      q[key] = e.target.value;
+      saveState();
+    });
+  bindClassField('qSubjectInput', 'subject');
+  bindClassField('qUnitInput', 'unit');
+  bindClassField('qDifficultySelect', 'difficulty');
+  // 입력을 마치면 '수학2' → '수학Ⅱ' 처럼 표기를 맞춘다
+  document.getElementById('qSubjectInput').addEventListener('change', (e) => {
+    const q = getActiveQuestion();
+    if (!q) return;
+    e.target.value = q.subject = normalizeSubject(e.target.value);
+    saveState();
+    renderUnitOptions(q);
   });
   document.getElementById('qSaAnswerInput').addEventListener('input', (e) => {
     const q = getActiveQuestion();
